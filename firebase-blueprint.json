@@ -1,0 +1,719 @@
+{
+  "entities": {
+    "DevoteeProfile": {
+      "title": "DevoteeProfile",
+      "description": "Private preference and devotion profile for an authenticated devotee (no PII stored).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "role": {
+          "type": "string",
+          "enum": ["devotee"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "preferredLanguage", "role", "createdAt", "updatedAt"]
+    },
+    "VrathamLog": {
+      "title": "VrathamLog",
+      "description": "Personal 41-day Mandala Vratham observance tracker for a devotee.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "startDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "completedDays": {
+          "type": "array",
+          "description": "Up to 41 completed day indices (1-41)."
+        },
+        "dailyChecklist": {
+          "type": "array",
+          "description": "Up to 8 active daily observance keys."
+        },
+        "reflectionNote": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "startDate", "completedDays", "dailyChecklist", "reflectionNote", "createdAt", "updatedAt"]
+    },
+    "ForumThread": {
+      "title": "ForumThread",
+      "description": "A public devotee forum thread or Guru Swami question.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "section": {
+          "type": "string",
+          "enum": [
+            "Start here",
+            "Stories and symbolism",
+            "Pilgrimage help",
+            "Shrines and festivals",
+            "Bhajans and music",
+            "Seva corner",
+            "Languages",
+            "Ask a guru swami"
+          ]
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "English",
+            "Malayalam",
+            "Tamil",
+            "Telugu",
+            "Kannada",
+            "Hindi",
+            "Marathi",
+            "Bengali",
+            "Odia",
+            "Gujarati",
+            "Punjabi",
+            "Assamese"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 180
+        },
+        "body": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 4000
+        },
+        "sourceCitation": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["none", "song", "video"]
+        },
+        "mediaUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "stotramId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"]
+        },
+        "replyCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "section",
+        "language",
+        "title",
+        "body",
+        "sourceCitation",
+        "visibility",
+        "replyCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ForumReply": {
+      "title": "ForumReply",
+      "description": "A reply inside a forum thread.",
+      "type": "object",
+      "properties": {
+        "threadId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "body": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 2500
+        },
+        "sourceCitation": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "threadId",
+        "authorId",
+        "authorName",
+        "body",
+        "sourceCitation",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UnityPledge": {
+      "title": "UnityPledge",
+      "description": "A devotee or Guruswami signature on the Ayyappa Sangam Unity Charter.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "region": {
+          "type": "string",
+          "enum": [
+            "Kerala",
+            "Tamil Nadu",
+            "Karnataka",
+            "Andhra & Telangana",
+            "North & West India",
+            "East India",
+            "International"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Devotee", "Guruswami", "Mandalam Coordinator", "Seva Volunteer"]
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["authorId", "name", "city", "region", "role", "message", "visibility", "createdAt"]
+    },
+    "MandalamChapter": {
+      "title": "MandalamChapter",
+      "description": "A local Ayyappa Sangam mandalam or bhajan samithi listed in the regional directory.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "region": {
+          "type": "string",
+          "enum": [
+            "Kerala",
+            "Tamil Nadu",
+            "Karnataka",
+            "Andhra & Telangana",
+            "North & West India",
+            "East India",
+            "International"
+          ]
+        },
+        "guruswamiName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "schedule": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 200
+        },
+        "sevaFocus": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 240
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"]
+        },
+        "memberCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorId",
+        "name",
+        "city",
+        "region",
+        "guruswamiName",
+        "schedule",
+        "sevaFocus",
+        "visibility",
+        "memberCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MandalamMember": {
+      "title": "MandalamMember",
+      "description": "Membership record linking a devotee UID to a regional Mandalam chapter.",
+      "type": "object",
+      "properties": {
+        "mandalamId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "memberName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["mandalamId", "userId", "memberName", "joinedAt"]
+    },
+    "PoojaSession": {
+      "title": "PoojaSession",
+      "description": "A live online Bhajan and Pooja gathering hosted for devotees worldwide.",
+      "type": "object",
+      "properties": {
+        "hostId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hostName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "title": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 120
+        },
+        "mandalamName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "ritualType": {
+          "type": "string",
+          "enum": [
+            "Bhajan Sandhya",
+            "Deeparadhana",
+            "Neyyabhishekam Meditation",
+            "Harivarasanam",
+            "108 Saranaghosham"
+          ]
+        },
+        "stotramId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "English",
+            "Malayalam",
+            "Tamil",
+            "Telugu",
+            "Kannada",
+            "Hindi",
+            "Marathi",
+            "Bengali",
+            "Odia",
+            "Gujarati",
+            "Punjabi",
+            "Assamese"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["live", "scheduled", "ended"]
+        },
+        "currentStage": {
+          "type": "string",
+          "enum": ["Dhyanam", "Deeparadhana", "Pushpanjali", "Bhajan Chorus", "Harivarasanam"]
+        },
+        "participantCount": {
+          "type": "number"
+        },
+        "diyaCount": {
+          "type": "number"
+        },
+        "flowerCount": {
+          "type": "number"
+        },
+        "saranamCount": {
+          "type": "number"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "hostId",
+        "hostName",
+        "title",
+        "mandalamName",
+        "ritualType",
+        "stotramId",
+        "language",
+        "status",
+        "currentStage",
+        "participantCount",
+        "diyaCount",
+        "flowerCount",
+        "saranamCount",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PoojaParticipant": {
+      "title": "PoojaParticipant",
+      "description": "Participant record linking a devotee UID to a live Bhajan and Pooja gathering.",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "devoteeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["sessionId", "userId", "devoteeName", "city", "joinedAt"]
+    },
+    "PoojaOffering": {
+      "title": "PoojaOffering",
+      "description": "A digital diya, pushpanjali, camphor aarathi, or saranam offering inside a live Pooja session.",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "offeringType": {
+          "type": "string",
+          "enum": ["diya", "flowers", "camphor", "saranam"]
+        },
+        "prayerLine": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["sessionId", "authorId", "authorName", "offeringType", "prayerLine", "createdAt"]
+    },
+    "PlatformStats": {
+      "title": "PlatformStats",
+      "description": "Aggregate public platform visit counter persisted across sessions.",
+      "type": "object",
+      "properties": {
+        "totalVisits": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["totalVisits", "updatedAt"]
+    },
+    "OnlinePresence": {
+      "title": "OnlinePresence",
+      "description": "Anonymous ephemeral tab presence heartbeat for counting devotees currently online.",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "activeTab": {
+          "type": "string",
+          "enum": ["sangam", "guide", "shrines", "live", "directory", "forum", "vratham"]
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["sessionId", "activeTab", "lastSeenAt"]
+    },
+    "SystemSanctuary": {
+      "title": "SystemSanctuary",
+      "description": "Shared system-led continuous Ayyappa chanting sanctuary counters when no community host is active.",
+      "type": "object",
+      "properties": {
+        "diyaCount": {
+          "type": "number"
+        },
+        "flowerCount": {
+          "type": "number"
+        },
+        "saranamCount": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["diyaCount", "flowerCount", "saranamCount", "updatedAt"]
+    },
+    "SystemOffering": {
+      "title": "SystemOffering",
+      "description": "A shared diya, pushpanjali, camphor, or Saranam prayer offering inside the system-led sanctuary.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "offeringType": {
+          "type": "string",
+          "enum": ["diya", "flowers", "camphor", "saranam"]
+        },
+        "prayerLine": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["roomId", "authorName", "offeringType", "prayerLine", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/DevoteeProfile" },
+      "description": "Private devotee preferences document owned strictly by {userId}."
+    },
+    "/users/{userId}/vratham/{planId}": {
+      "schema": { "$ref": "#/entities/VrathamLog" },
+      "description": "Private 41-day Mandala Vratham observance log owned strictly by {userId}."
+    },
+    "/threads/{threadId}": {
+      "schema": { "$ref": "#/entities/ForumThread" },
+      "description": "Public community forum threads across the 8 sections and 12 languages."
+    },
+    "/threads/{threadId}/replies/{replyId}": {
+      "schema": { "$ref": "#/entities/ForumReply" },
+      "description": "Replies under a public forum thread, atomically linked with parent replyCount."
+    },
+    "/pledges/{pledgeId}": {
+      "schema": { "$ref": "#/entities/UnityPledge" },
+      "description": "Public Unity Charter signatures by devotees, Guruswamis, and coordinators."
+    },
+    "/mandalams/{mandalamId}": {
+      "schema": { "$ref": "#/entities/MandalamChapter" },
+      "description": "Public Regional Sangam Directory chapters."
+    },
+    "/mandalams/{mandalamId}/members/{userId}": {
+      "schema": { "$ref": "#/entities/MandalamMember" },
+      "description": "Membership records for joining a regional Mandalam chapter."
+    },
+    "/poojaSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/PoojaSession" },
+      "description": "Public live Bhajan and Pooja sanctuary rooms."
+    },
+    "/poojaSessions/{sessionId}/participants/{userId}": {
+      "schema": { "$ref": "#/entities/PoojaParticipant" },
+      "description": "Joined devotees in a live Bhajan and Pooja session."
+    },
+    "/poojaSessions/{sessionId}/offerings/{offeringId}": {
+      "schema": { "$ref": "#/entities/PoojaOffering" },
+      "description": "Live digital diya, flower, camphor, and Saranam offerings inside a Pooja session."
+    },
+    "/platformStats/{statId}": {
+      "schema": { "$ref": "#/entities/PlatformStats" },
+      "description": "Public aggregate visitor counter (global doc only, increment-by-1 enforced)."
+    },
+    "/presence/{sessionId}": {
+      "schema": { "$ref": "#/entities/OnlinePresence" },
+      "description": "Ephemeral active browser session presence records for live online devotee count."
+    },
+    "/systemSanctuary/{roomId}": {
+      "schema": { "$ref": "#/entities/SystemSanctuary" },
+      "description": "Shared counters for the system-led continuous Ayyappa chanting sanctuary."
+    },
+    "/systemSanctuary/{roomId}/offerings/{offeringId}": {
+      "schema": { "$ref": "#/entities/SystemOffering" },
+      "description": "Live devotional offerings shared inside the system-led Ayyappa sanctuary."
+    }
+  }
+}

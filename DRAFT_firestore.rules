@@ -1,0 +1,686 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Primitive Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email in ['rateesh@nikkoucorporation.com', 'rateeshkerala@gmail.com'] ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidRegion(region) {
+      return region in [
+        'Kerala',
+        'Tamil Nadu',
+        'Karnataka',
+        'Andhra & Telangana',
+        'North & West India',
+        'East India',
+        'International'
+      ];
+    }
+
+    function isValidSection(section) {
+      return section in [
+        'Start here',
+        'Stories and symbolism',
+        'Pilgrimage help',
+        'Shrines and festivals',
+        'Bhajans and music',
+        'Seva corner',
+        'Languages',
+        'Ask a guru swami'
+      ];
+    }
+
+    function isValidLanguage(language) {
+      return language in [
+        'English',
+        'Malayalam',
+        'Tamil',
+        'Telugu',
+        'Kannada',
+        'Hindi',
+        'Marathi',
+        'Bengali',
+        'Odia',
+        'Gujarati',
+        'Punjabi',
+        'Assamese'
+      ];
+    }
+
+    function isValidRitualType(rt) {
+      return rt in [
+        'Bhajan Sandhya',
+        'Deeparadhana',
+        'Neyyabhishekam Meditation',
+        'Harivarasanam',
+        '108 Saranaghosham'
+      ];
+    }
+
+    function isValidPoojaStage(stage) {
+      return stage in [
+        'Dhyanam',
+        'Deeparadhana',
+        'Pushpanjali',
+        'Bhajan Chorus',
+        'Harivarasanam'
+      ];
+    }
+
+    function isValidPoojaStatus(st) {
+      return st in ['live', 'scheduled', 'ended'];
+    }
+
+    function isValidOfferingType(ot) {
+      return ot in ['diya', 'flowers', 'camphor', 'saranam'];
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'preferredLanguage', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'preferredLanguage', 'role', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.preferredLanguage is string && data.preferredLanguage.size() >= 2 && data.preferredLanguage.size() <= 32
+        && data.role is string && data.role == 'devotee'
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVrathamLog(data, userId) {
+      return data.keys().hasAll(['ownerId', 'startDate', 'completedDays', 'dailyChecklist', 'reflectionNote', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'startDate', 'completedDays', 'dailyChecklist', 'reflectionNote', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.startDate is string && data.startDate.size() >= 4 && data.startDate.size() <= 32
+        && data.completedDays is list && data.completedDays.size() <= 41
+        && (data.completedDays.size() == 0 || (data.completedDays[0] is int && data.completedDays[0] >= 1 && data.completedDays[0] <= 41))
+        && data.dailyChecklist is list && data.dailyChecklist.size() <= 8
+        && (data.dailyChecklist.size() == 0 || (data.dailyChecklist[0] is string && data.dailyChecklist[0].size() <= 60))
+        && data.reflectionNote is string && data.reflectionNote.size() <= 1500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidThread(data) {
+      return data.keys().hasAll([
+          'authorId', 'authorName', 'section', 'language',
+          'title', 'body', 'sourceCitation', 'visibility', 'replyCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorId', 'authorName', 'section', 'language',
+          'title', 'body', 'sourceCitation', 'mediaType', 'mediaUrl', 'stotramId',
+          'visibility', 'replyCount', 'createdAt', 'updatedAt'
+        ])
+        && data.authorId is string && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.section is string && isValidSection(data.section)
+        && data.language is string && isValidLanguage(data.language)
+        && data.title is string && data.title.size() >= 4 && data.title.size() <= 180
+        && data.body is string && data.body.size() >= 10 && data.body.size() <= 4000
+        && data.sourceCitation is string && data.sourceCitation.size() <= 240
+        && (!('mediaType' in data) || (data.mediaType is string && data.mediaType in ['none', 'song', 'video']))
+        && (!('mediaUrl' in data) || (data.mediaUrl is string && data.mediaUrl.size() <= 300 && (data.mediaUrl == '' || data.mediaUrl.matches('^https://(www\\.|m\\.)?(youtube\\.com|youtu\\.be|youtube-nocookie\\.com)/.*$'))))
+        && (!('stotramId' in data) || (data.stotramId is string && data.stotramId.size() <= 64 && (data.stotramId == '' || isValidId(data.stotramId))))
+        && data.visibility is string && data.visibility == 'public'
+        && data.replyCount is int && data.replyCount >= 0 && data.replyCount <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReply(data, threadId) {
+      return data.keys().hasAll(['threadId', 'authorId', 'authorName', 'body', 'sourceCitation', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['threadId', 'authorId', 'authorName', 'body', 'sourceCitation', 'createdAt', 'updatedAt'])
+        && data.threadId is string && data.threadId == threadId && isValidId(data.threadId)
+        && data.authorId is string && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.body is string && data.body.size() >= 2 && data.body.size() <= 2500
+        && data.sourceCitation is string && data.sourceCitation.size() <= 240
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPledge(data) {
+      return data.keys().hasAll(['authorId', 'name', 'city', 'region', 'role', 'message', 'visibility', 'createdAt'])
+        && data.keys().hasOnly(['authorId', 'name', 'city', 'region', 'role', 'message', 'visibility', 'createdAt'])
+        && data.authorId is string && isValidId(data.authorId)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.region is string && isValidRegion(data.region)
+        && data.role is string && data.role in ['Devotee', 'Guruswami', 'Mandalam Coordinator', 'Seva Volunteer']
+        && data.message is string && data.message.size() <= 500
+        && data.visibility is string && data.visibility == 'public'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMandalam(data) {
+      return data.keys().hasAll([
+          'authorId', 'name', 'city', 'region', 'guruswamiName',
+          'schedule', 'sevaFocus', 'visibility', 'memberCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorId', 'name', 'city', 'region', 'guruswamiName',
+          'schedule', 'sevaFocus', 'visibility', 'memberCount', 'createdAt', 'updatedAt'
+        ])
+        && data.authorId is string && isValidId(data.authorId)
+        && data.name is string && data.name.size() >= 3 && data.name.size() <= 120
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.region is string && isValidRegion(data.region)
+        && data.guruswamiName is string && data.guruswamiName.size() >= 2 && data.guruswamiName.size() <= 80
+        && data.schedule is string && data.schedule.size() >= 4 && data.schedule.size() <= 200
+        && data.sevaFocus is string && data.sevaFocus.size() >= 4 && data.sevaFocus.size() <= 240
+        && data.visibility is string && data.visibility == 'public'
+        && data.memberCount is int && data.memberCount >= 0 && data.memberCount <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMandalamMember(data, mandalamId, userId) {
+      return data.keys().hasAll(['mandalamId', 'userId', 'memberName', 'joinedAt'])
+        && data.keys().hasOnly(['mandalamId', 'userId', 'memberName', 'joinedAt'])
+        && data.mandalamId is string && data.mandalamId == mandalamId && isValidId(data.mandalamId)
+        && data.userId is string && data.userId == userId && isValidId(data.userId)
+        && data.memberName is string && data.memberName.size() >= 1 && data.memberName.size() <= 80
+        && data.joinedAt is timestamp;
+    }
+
+    function isValidPoojaSession(data) {
+      return data.keys().hasAll([
+          'hostId', 'hostName', 'title', 'mandalamName', 'ritualType', 'stotramId',
+          'language', 'status', 'currentStage', 'participantCount', 'diyaCount',
+          'flowerCount', 'saranamCount', 'visibility', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'hostId', 'hostName', 'title', 'mandalamName', 'ritualType', 'stotramId',
+          'language', 'status', 'currentStage', 'participantCount', 'diyaCount',
+          'flowerCount', 'saranamCount', 'visibility', 'createdAt', 'updatedAt'
+        ])
+        && data.hostId is string && isValidId(data.hostId)
+        && data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 80
+        && data.title is string && data.title.size() >= 4 && data.title.size() <= 120
+        && data.mandalamName is string && data.mandalamName.size() >= 2 && data.mandalamName.size() <= 120
+        && data.ritualType is string && isValidRitualType(data.ritualType)
+        && data.stotramId is string && data.stotramId.size() >= 1 && data.stotramId.size() <= 64
+        && data.language is string && isValidLanguage(data.language)
+        && data.status is string && isValidPoojaStatus(data.status)
+        && data.currentStage is string && isValidPoojaStage(data.currentStage)
+        && data.participantCount is int && data.participantCount >= 1 && data.participantCount <= 1000000
+        && data.diyaCount is int && data.diyaCount >= 0 && data.diyaCount <= 10000000
+        && data.flowerCount is int && data.flowerCount >= 0 && data.flowerCount <= 10000000
+        && data.saranamCount is int && data.saranamCount >= 0 && data.saranamCount <= 10000000
+        && data.visibility is string && data.visibility == 'public'
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPoojaParticipant(data, sessionId, userId) {
+      return data.keys().hasAll(['sessionId', 'userId', 'devoteeName', 'city', 'joinedAt'])
+        && data.keys().hasOnly(['sessionId', 'userId', 'devoteeName', 'city', 'joinedAt'])
+        && data.sessionId is string && data.sessionId == sessionId && isValidId(data.sessionId)
+        && data.userId is string && data.userId == userId && isValidId(data.userId)
+        && data.devoteeName is string && data.devoteeName.size() >= 1 && data.devoteeName.size() <= 80
+        && data.city is string && data.city.size() <= 80
+        && data.joinedAt is timestamp;
+    }
+
+    function isValidPoojaOffering(data, sessionId) {
+      return data.keys().hasAll(['sessionId', 'authorId', 'authorName', 'offeringType', 'prayerLine', 'createdAt'])
+        && data.keys().hasOnly(['sessionId', 'authorId', 'authorName', 'offeringType', 'prayerLine', 'createdAt'])
+        && data.sessionId is string && data.sessionId == sessionId && isValidId(data.sessionId)
+        && data.authorId is string && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.offeringType is string && isValidOfferingType(data.offeringType)
+        && data.prayerLine is string && data.prayerLine.size() >= 1 && data.prayerLine.size() <= 180
+        && data.createdAt is timestamp;
+    }
+
+    function isValidActiveTab(tab) {
+      return tab in ['sangam', 'guide', 'shrines', 'live', 'directory', 'forum', 'vratham'];
+    }
+
+    function isValidPlatformStats(data) {
+      return data.keys().hasAll(['totalVisits', 'updatedAt'])
+        && data.keys().hasOnly(['totalVisits', 'updatedAt'])
+        && data.totalVisits is int && data.totalVisits >= 1 && data.totalVisits <= 1000000000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPresence(data, sessionId) {
+      return data.keys().hasAll(['sessionId', 'activeTab', 'lastSeenAt'])
+        && data.keys().hasOnly(['sessionId', 'activeTab', 'lastSeenAt'])
+        && data.sessionId is string && data.sessionId == sessionId
+        && data.sessionId.size() >= 8 && data.sessionId.size() <= 128 && isValidId(data.sessionId)
+        && data.activeTab is string && isValidActiveTab(data.activeTab)
+        && data.lastSeenAt is timestamp;
+    }
+
+    function isValidSystemSanctuary(data) {
+      return data.keys().hasAll(['diyaCount', 'flowerCount', 'saranamCount', 'updatedAt'])
+        && data.keys().hasOnly(['diyaCount', 'flowerCount', 'saranamCount', 'updatedAt'])
+        && data.diyaCount is int && data.diyaCount >= 0 && data.diyaCount <= 100000000
+        && data.flowerCount is int && data.flowerCount >= 0 && data.flowerCount <= 100000000
+        && data.saranamCount is int && data.saranamCount >= 0 && data.saranamCount <= 100000000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSystemOffering(data, roomId) {
+      return data.keys().hasAll(['roomId', 'authorName', 'offeringType', 'prayerLine', 'createdAt'])
+        && data.keys().hasOnly(['roomId', 'authorName', 'offeringType', 'prayerLine', 'createdAt'])
+        && data.roomId is string && data.roomId == roomId && isValidId(data.roomId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.offeringType is string && isValidOfferingType(data.offeringType)
+        && data.prayerLine is string && data.prayerLine.size() >= 1 && data.prayerLine.size() <= 180
+        && data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow create: if isValidId(userId) && isVerifiedUser() && isOwner(userId)
+        && isValidProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isVerifiedUser() && isOwner(userId)
+        && isValidProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().role == existing().role
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredLanguage', 'updatedAt']);
+
+      match /vratham/{planId} {
+        allow get: if isValidId(userId) && isValidId(planId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin()) && resource.data.ownerId == userId;
+        allow create: if isValidId(userId) && isValidId(planId) && isVerifiedUser() && isOwner(userId)
+          && isValidVrathamLog(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(planId) && isVerifiedUser() && isOwner(userId)
+          && isValidVrathamLog(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['startDate', 'completedDays', 'dailyChecklist', 'reflectionNote', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(planId) && isVerifiedUser() && isOwner(userId);
+      }
+    }
+
+    match /threads/{threadId} {
+      allow get: if isValidId(threadId) && (
+        existing().visibility == 'public' ||
+        (isSignedIn() && existing().authorId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if resource.data.visibility == 'public';
+      allow create: if isValidId(threadId) && isVerifiedUser()
+        && isValidThread(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().replyCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(threadId) && isVerifiedUser()
+        && isValidThread(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().authorId == request.auth.uid &&
+            incoming().replyCount == existing().replyCount &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'sourceCitation', 'section', 'language', 'mediaType', 'mediaUrl', 'stotramId', 'updatedAt'])
+          ) ||
+          (
+            incoming().replyCount == existing().replyCount + 1 &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['replyCount', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(threadId) && isVerifiedUser() && (existing().authorId == request.auth.uid || isAdmin());
+
+      match /replies/{replyId} {
+        allow get: if isValidId(threadId) && isValidId(replyId) && (
+          get(/databases/$(database)/documents/threads/$(threadId)).data.visibility == 'public' ||
+          isAdmin()
+        );
+        allow list: if isValidId(threadId)
+          && resource.data.threadId == threadId
+          && (
+            get(/databases/$(database)/documents/threads/$(threadId)).data.visibility == 'public' ||
+            isAdmin()
+          );
+        allow create: if isValidId(threadId) && isValidId(replyId) && isVerifiedUser()
+          && isValidReply(incoming(), threadId)
+          && incoming().authorId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/threads/$(threadId))
+          && getAfter(/databases/$(database)/documents/threads/$(threadId)).data.replyCount == get(/databases/$(database)/documents/threads/$(threadId)).data.replyCount + 1;
+        allow update: if isValidId(threadId) && isValidId(replyId) && isVerifiedUser()
+          && isValidReply(incoming(), threadId)
+          && (existing().authorId == request.auth.uid || isAdmin())
+          && incoming().authorId == existing().authorId
+          && incoming().threadId == existing().threadId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['body', 'sourceCitation', 'updatedAt']);
+        allow delete: if isValidId(threadId) && isValidId(replyId) && isVerifiedUser() && (existing().authorId == request.auth.uid || isAdmin());
+      }
+    }
+
+    match /pledges/{pledgeId} {
+      allow get: if isValidId(pledgeId) && (
+        existing().visibility == 'public' ||
+        (isSignedIn() && existing().authorId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if resource.data.visibility == 'public';
+      allow create: if isValidId(pledgeId) && isVerifiedUser()
+        && isValidPledge(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow delete: if isValidId(pledgeId) && isVerifiedUser() && (existing().authorId == request.auth.uid || isAdmin());
+    }
+
+    match /mandalams/{mandalamId} {
+      allow get: if isValidId(mandalamId) && (
+        existing().visibility == 'public' ||
+        (isSignedIn() && existing().authorId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if resource.data.visibility == 'public';
+      allow create: if isValidId(mandalamId) && isVerifiedUser()
+        && isValidMandalam(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().memberCount == 1
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(mandalamId) && isVerifiedUser()
+        && isValidMandalam(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().authorId == request.auth.uid &&
+            incoming().memberCount == existing().memberCount &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'city', 'region', 'guruswamiName', 'schedule', 'sevaFocus', 'updatedAt'])
+          ) ||
+          (
+            incoming().memberCount == existing().memberCount + 1 &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['memberCount', 'updatedAt']) &&
+            existsAfter(/databases/$(database)/documents/mandalams/$(mandalamId)/members/$(request.auth.uid)) &&
+            !exists(/databases/$(database)/documents/mandalams/$(mandalamId)/members/$(request.auth.uid))
+          )
+        );
+      allow delete: if isValidId(mandalamId) && isVerifiedUser() && (existing().authorId == request.auth.uid || isAdmin());
+
+      match /members/{userId} {
+        allow get: if isValidId(mandalamId) && isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(mandalamId) && (isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid));
+        allow create: if isValidId(mandalamId) && isValidId(userId) && isVerifiedUser() && isOwner(userId)
+          && isValidMandalamMember(incoming(), mandalamId, userId)
+          && incoming().joinedAt == request.time
+          && exists(/databases/$(database)/documents/mandalams/$(mandalamId))
+          && getAfter(/databases/$(database)/documents/mandalams/$(mandalamId)).data.memberCount == get(/databases/$(database)/documents/mandalams/$(mandalamId)).data.memberCount + 1;
+        allow delete: if isValidId(mandalamId) && isValidId(userId) && isVerifiedUser() && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    match /poojaSessions/{sessionId} {
+      allow get: if isValidId(sessionId) && (
+        existing().visibility == 'public' ||
+        (isSignedIn() && existing().hostId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if resource.data.visibility == 'public';
+      allow create: if isValidId(sessionId) && isVerifiedUser()
+        && isValidPoojaSession(incoming())
+        && incoming().hostId == request.auth.uid
+        && incoming().participantCount == 1
+        && incoming().diyaCount == 0
+        && incoming().flowerCount == 0
+        && incoming().saranamCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(sessionId) && isVerifiedUser()
+        && isValidPoojaSession(incoming())
+        && incoming().hostId == existing().hostId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().status != 'ended' && (
+              (
+                existing().hostId == request.auth.uid &&
+                incoming().participantCount == existing().participantCount &&
+                incoming().diyaCount == existing().diyaCount &&
+                incoming().flowerCount == existing().flowerCount &&
+                incoming().saranamCount == existing().saranamCount &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['title', 'mandalamName', 'ritualType', 'stotramId', 'language', 'status', 'currentStage', 'updatedAt'])
+              ) ||
+              (
+                incoming().participantCount == existing().participantCount + 1 &&
+                incoming().diyaCount == existing().diyaCount &&
+                incoming().flowerCount == existing().flowerCount &&
+                incoming().saranamCount == existing().saranamCount &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['participantCount', 'updatedAt']) &&
+                existsAfter(/databases/$(database)/documents/poojaSessions/$(sessionId)/participants/$(request.auth.uid)) &&
+                !exists(/databases/$(database)/documents/poojaSessions/$(sessionId)/participants/$(request.auth.uid))
+              ) ||
+              (
+                incoming().diyaCount == existing().diyaCount + 1 &&
+                incoming().participantCount == existing().participantCount &&
+                incoming().flowerCount == existing().flowerCount &&
+                incoming().saranamCount == existing().saranamCount &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['diyaCount', 'updatedAt'])
+              ) ||
+              (
+                incoming().flowerCount == existing().flowerCount + 1 &&
+                incoming().participantCount == existing().participantCount &&
+                incoming().diyaCount == existing().diyaCount &&
+                incoming().saranamCount == existing().saranamCount &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['flowerCount', 'updatedAt'])
+              ) ||
+              (
+                incoming().saranamCount == existing().saranamCount + 1 &&
+                incoming().participantCount == existing().participantCount &&
+                incoming().diyaCount == existing().diyaCount &&
+                incoming().flowerCount == existing().flowerCount &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['saranamCount', 'updatedAt'])
+              )
+            )
+          )
+        );
+      allow delete: if isValidId(sessionId) && isVerifiedUser() && (existing().hostId == request.auth.uid || isAdmin());
+
+      match /participants/{userId} {
+        allow get: if isValidId(sessionId) && isValidId(userId) && (
+          get(/databases/$(database)/documents/poojaSessions/$(sessionId)).data.visibility == 'public' ||
+          isOwner(userId) ||
+          isAdmin()
+        );
+        allow list: if isValidId(sessionId)
+          && resource.data.sessionId == sessionId
+          && (
+            get(/databases/$(database)/documents/poojaSessions/$(sessionId)).data.visibility == 'public' ||
+            isAdmin()
+          );
+        allow create: if isValidId(sessionId) && isValidId(userId) && isVerifiedUser() && isOwner(userId)
+          && isValidPoojaParticipant(incoming(), sessionId, userId)
+          && incoming().joinedAt == request.time
+          && exists(/databases/$(database)/documents/poojaSessions/$(sessionId))
+          && getAfter(/databases/$(database)/documents/poojaSessions/$(sessionId)).data.participantCount == get(/databases/$(database)/documents/poojaSessions/$(sessionId)).data.participantCount + 1;
+        allow delete: if isValidId(sessionId) && isValidId(userId) && isVerifiedUser() && (isOwner(userId) || isAdmin());
+      }
+
+      match /offerings/{offeringId} {
+        allow get: if isValidId(sessionId) && isValidId(offeringId) && (
+          get(/databases/$(database)/documents/poojaSessions/$(sessionId)).data.visibility == 'public' ||
+          isAdmin()
+        );
+        allow list: if isValidId(sessionId)
+          && resource.data.sessionId == sessionId
+          && (
+            get(/databases/$(database)/documents/poojaSessions/$(sessionId)).data.visibility == 'public' ||
+            isAdmin()
+          );
+        allow create: if isValidId(sessionId) && isValidId(offeringId) && isVerifiedUser()
+          && isValidPoojaOffering(incoming(), sessionId)
+          && incoming().authorId == request.auth.uid
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/poojaSessions/$(sessionId))
+          && (
+            (
+              incoming().offeringType == 'diya' &&
+              getAfter(/databases/$(database)/documents/poojaSessions/$(sessionId)).data.diyaCount == get(/databases/$(database)/documents/poojaSessions/$(sessionId)).data.diyaCount + 1
+            ) ||
+            (
+              (incoming().offeringType == 'flowers' || incoming().offeringType == 'camphor') &&
+              getAfter(/databases/$(database)/documents/poojaSessions/$(sessionId)).data.flowerCount == get(/databases/$(database)/documents/poojaSessions/$(sessionId)).data.flowerCount + 1
+            ) ||
+            (
+              incoming().offeringType == 'saranam' &&
+              getAfter(/databases/$(database)/documents/poojaSessions/$(sessionId)).data.saranamCount == get(/databases/$(database)/documents/poojaSessions/$(sessionId)).data.saranamCount + 1
+            )
+          );
+        allow delete: if isValidId(sessionId) && isValidId(offeringId) && isVerifiedUser() && (existing().authorId == request.auth.uid || isAdmin());
+      }
+    }
+
+    match /platformStats/{statId} {
+      allow get: if isValidId(statId);
+      allow create: if statId == 'global'
+        && isValidPlatformStats(incoming())
+        && incoming().totalVisits == 1
+        && incoming().updatedAt == request.time;
+      allow update: if statId == 'global'
+        && isValidPlatformStats(incoming())
+        && incoming().totalVisits == existing().totalVisits + 1
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['totalVisits', 'updatedAt']);
+    }
+
+    match /presence/{sessionId} {
+      allow get: if isValidId(sessionId);
+      allow list: if resource.data.lastSeenAt is timestamp
+        && resource.data.lastSeenAt >= request.time - duration.value(15, 'm');
+      allow create: if isValidId(sessionId)
+        && isValidPresence(incoming(), sessionId)
+        && incoming().lastSeenAt == request.time;
+      allow update: if isValidId(sessionId)
+        && isValidPresence(incoming(), sessionId)
+        && incoming().sessionId == existing().sessionId
+        && incoming().lastSeenAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['activeTab', 'lastSeenAt']);
+      allow delete: if isValidId(sessionId);
+    }
+
+    match /systemSanctuary/{roomId} {
+      allow get: if isValidId(roomId);
+      allow create: if roomId == 'global'
+        && isValidSystemSanctuary(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diyaCount <= 1
+        && incoming().flowerCount <= 1
+        && incoming().saranamCount <= 1
+        && (incoming().diyaCount + incoming().flowerCount + incoming().saranamCount) <= 1;
+      allow update: if roomId == 'global'
+        && isValidSystemSanctuary(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['diyaCount', 'flowerCount', 'saranamCount', 'updatedAt'])
+        && (
+          (
+            incoming().diyaCount == existing().diyaCount + 1 &&
+            incoming().flowerCount == existing().flowerCount &&
+            incoming().saranamCount == existing().saranamCount
+          ) ||
+          (
+            incoming().flowerCount == existing().flowerCount + 1 &&
+            incoming().diyaCount == existing().diyaCount &&
+            incoming().saranamCount == existing().saranamCount
+          ) ||
+          (
+            incoming().saranamCount == existing().saranamCount + 1 &&
+            incoming().diyaCount == existing().diyaCount &&
+            incoming().flowerCount == existing().flowerCount
+          )
+        );
+
+      match /offerings/{offeringId} {
+        allow get: if isValidId(roomId) && isValidId(offeringId);
+        allow list: if isValidId(roomId) && roomId == 'global' && resource.data.roomId == roomId;
+        allow create: if isValidId(roomId) && isValidId(offeringId) && roomId == 'global'
+          && isValidSystemOffering(incoming(), roomId)
+          && incoming().createdAt == request.time
+          && (
+            (
+              exists(/databases/$(database)/documents/systemSanctuary/$(roomId)) && (
+                (
+                  incoming().offeringType == 'diya' &&
+                  getAfter(/databases/$(database)/documents/systemSanctuary/$(roomId)).data.diyaCount == get(/databases/$(database)/documents/systemSanctuary/$(roomId)).data.diyaCount + 1
+                ) ||
+                (
+                  (incoming().offeringType == 'flowers' || incoming().offeringType == 'camphor') &&
+                  getAfter(/databases/$(database)/documents/systemSanctuary/$(roomId)).data.flowerCount == get(/databases/$(database)/documents/systemSanctuary/$(roomId)).data.flowerCount + 1
+                ) ||
+                (
+                  incoming().offeringType == 'saranam' &&
+                  getAfter(/databases/$(database)/documents/systemSanctuary/$(roomId)).data.saranamCount == get(/databases/$(database)/documents/systemSanctuary/$(roomId)).data.saranamCount + 1
+                )
+              )
+            ) ||
+            (
+              !exists(/databases/$(database)/documents/systemSanctuary/$(roomId)) && (
+                (
+                  incoming().offeringType == 'diya' &&
+                  getAfter(/databases/$(database)/documents/systemSanctuary/$(roomId)).data.diyaCount == 1
+                ) ||
+                (
+                  (incoming().offeringType == 'flowers' || incoming().offeringType == 'camphor') &&
+                  getAfter(/databases/$(database)/documents/systemSanctuary/$(roomId)).data.flowerCount == 1
+                ) ||
+                (
+                  incoming().offeringType == 'saranam' &&
+                  getAfter(/databases/$(database)/documents/systemSanctuary/$(roomId)).data.saranamCount == 1
+                )
+              )
+            )
+          );
+      }
+    }
+  }
+}

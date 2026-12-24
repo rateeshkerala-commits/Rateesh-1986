@@ -1,0 +1,8 @@
+{
+  "name": "Gods world of Kerala",
+  "description": "A complete devotional guide and directory spanning 28 dedicated Kerala deity and temple pages, including Muchilot Bhagavathi Amma, Swamy Ayyappa, and historic North Malabar shrines.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
