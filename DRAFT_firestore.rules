@@ -305,6 +305,57 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidReferralChannel(ch) {
+      return ch in [
+        'whatsapp',
+        'facebook',
+        'instagram',
+        'youtube',
+        'telegram',
+        'x',
+        'threads',
+        'bluesky',
+        'linkedin',
+        'reddit',
+        'pinterest',
+        'qr_poster',
+        'google_search',
+        'temple_committee',
+        'direct',
+        'other'
+      ];
+    }
+
+    function isValidGrowthRecord(data) {
+      return data.keys().hasAll([
+          'authorId', 'entryType', 'recordDate', 'channel', 'templeSlug',
+          'category', 'amountInr', 'devoteesAdded', 'note', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorId', 'entryType', 'recordDate', 'channel', 'templeSlug',
+          'category', 'amountInr', 'devoteesAdded', 'note', 'createdAt', 'updatedAt'
+        ])
+        && data.authorId is string && isValidId(data.authorId)
+        && data.entryType is string && data.entryType in ['revenue', 'devotees']
+        && data.recordDate is string && data.recordDate.size() == 10 && data.recordDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.channel is string && isValidReferralChannel(data.channel)
+        && data.templeSlug is string && data.templeSlug.size() >= 1 && data.templeSlug.size() <= 64 && isValidId(data.templeSlug)
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 60
+        && data.amountInr is int && data.amountInr >= 0 && data.amountInr <= 100000000
+        && data.devoteesAdded is int && data.devoteesAdded >= 0 && data.devoteesAdded <= 1000000
+        && data.note is string && data.note.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReferralStat(data, channelId) {
+      return data.keys().hasAll(['channel', 'visits', 'updatedAt'])
+        && data.keys().hasOnly(['channel', 'visits', 'updatedAt'])
+        && data.channel is string && data.channel == channelId && isValidReferralChannel(data.channel)
+        && data.visits is int && data.visits >= 1 && data.visits <= 1000000000
+        && data.updatedAt is timestamp;
+    }
+
     // 4. Collection Rules
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
@@ -681,6 +732,43 @@ service cloud.firestore {
             )
           );
       }
+    }
+
+    match /growthRecords/{recordId} {
+      allow get: if isValidId(recordId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(recordId) && isAdmin()
+        && isValidGrowthRecord(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(recordId) && isAdmin()
+        && isValidGrowthRecord(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'entryType', 'recordDate', 'channel', 'templeSlug',
+          'category', 'amountInr', 'devoteesAdded', 'note', 'updatedAt'
+        ]);
+      allow delete: if isValidId(recordId) && isAdmin();
+    }
+
+    match /referralStats/{channelId} {
+      allow get: if isValidId(channelId) && isValidReferralChannel(channelId);
+      allow list: if isAdmin();
+      allow create: if isValidId(channelId)
+        && isValidReferralChannel(channelId)
+        && isValidReferralStat(incoming(), channelId)
+        && incoming().visits == 1
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(channelId)
+        && isValidReferralChannel(channelId)
+        && isValidReferralStat(incoming(), channelId)
+        && incoming().channel == existing().channel
+        && incoming().visits == existing().visits + 1
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['visits', 'updatedAt']);
     }
   }
 }

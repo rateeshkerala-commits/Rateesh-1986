@@ -63,9 +63,9 @@ export function CompleteGuideView({ recitation }: CompleteGuideViewProps) {
     LIFE_STAGES.find((s) => s.stage === selectedStage) ?? LIFE_STAGES[0];
 
   return (
-    <div className="pt-4 lg:pt-8">
+    <div className="pt-4 lg:pt-6">
       {/* Header Banner */}
-      <header className="pb-10 border-b border-[#E5DDD0] dark:border-[#26324E] mb-10">
+      <header className="pb-8 border-b border-[#E5DDD0] dark:border-[#26324E] mb-8">
         <p className="text-xs uppercase tracking-[0.18em] text-[#9B1C1C] dark:text-[#F87171] font-semibold mb-3">
           Complete Devotional Reference · Sections 01–10 &amp; 14
         </p>

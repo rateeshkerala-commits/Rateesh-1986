@@ -180,11 +180,11 @@ export function MovementLaunchView({
   ];
 
   return (
-    <div className="space-y-16 lg:space-y-24">
+    <div className="space-y-12 sm:space-y-16 lg:space-y-20">
       {/* Hero Exhibition Split */}
-      <section className="pt-4 lg:pt-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          <div className="lg:col-span-7 min-w-0 flex flex-col justify-between py-2">
+      <section className="pt-4 lg:pt-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+          <div className="lg:col-span-7 min-w-0 flex flex-col justify-between py-1">
             <div>
               <p className="text-xs uppercase tracking-[0.18em] text-[#9B1C1C] dark:text-[#F87171] font-semibold mb-4">
                 {langMeta.invocation} · North Malabar Kavu &amp; Devotee Umbrella
@@ -239,14 +239,14 @@ export function MovementLaunchView({
           </div>
         </div>
 
-        {/* 4-Column Navigation Index Strip */}
-        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 rounded-xl overflow-hidden border border-[#E5DDD0] dark:border-[#26324E] bg-[#F4EFE6]/90 dark:bg-[#131B2E]/90 shadow-[0_6px_24px_-12px_rgba(28,25,23,0.1)] divide-y sm:divide-y-0 sm:divide-x divide-[#E5DDD0] dark:divide-[#26324E]">
+        {/* 4-Column Navigation Index Strip — Aligned 4×1 desktop / 2×2 tablet */}
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#E5DDD0] dark:bg-[#26324E] rounded-xl overflow-hidden border border-[#E5DDD0] dark:border-[#26324E] shadow-[0_6px_24px_-12px_rgba(28,25,23,0.1)]">
           {quickNavCards.map((card) => (
             <button
               key={card.tab}
               type="button"
               onClick={() => onNavigate(card.tab)}
-              className="text-left p-5 sm:p-6 hover:bg-[#EBE3D5]/80 dark:hover:bg-[#1E2A45]/80 transition-colors group flex flex-col justify-between gap-2"
+              className="h-full text-left p-5 sm:p-6 bg-[#F4EFE6] dark:bg-[#131B2E] hover:bg-[#EBE3D5] dark:hover:bg-[#1E2A45] transition-colors group flex flex-col justify-between gap-2"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1.5">

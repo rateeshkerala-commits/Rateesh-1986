@@ -28,6 +28,7 @@ import {
   KERALA_RASHIS,
   type TransitTone,
 } from '../utils/rashiPhalamLogic';
+import { PILGRIM_PROFILE_EVENT } from '../utils/pilgrimProfileHelpers';
 
 const PREF_STORAGE_KEY = 'sacred_rashi_phalam_pref_v1';
 const LOCATION_STORAGE_KEY = 'panchangam_location_v1';
@@ -141,15 +142,33 @@ export function DailyRashiPhalamWidget({
   const [copied, setCopied] = useState(false);
   const [activeView, setActiveView] = useState<'daily' | 'nakshatra' | 'compatibility'>('daily');
 
-  // Sync Malayalam toggle across widgets/tabs
+  // Sync Malayalam toggle and saved birth star across widgets/tabs
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key === MALAYALAM_PREF_KEY) {
         setShowMalayalam(e.newValue !== 'false' && e.newValue !== '0');
       }
+      if (e.key === PREF_STORAGE_KEY) {
+        setPref(loadSavedPref());
+      }
+    };
+    const onProfileChange = () => {
+      setPref(loadSavedPref());
+      try {
+        const saved = window.localStorage.getItem(MALAYALAM_PREF_KEY);
+        if (saved !== null) {
+          setShowMalayalam(saved !== 'false' && saved !== '0');
+        }
+      } catch {
+        // ignore
+      }
     };
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    window.addEventListener(PILGRIM_PROFILE_EVENT, onProfileChange);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener(PILGRIM_PROFILE_EVENT, onProfileChange);
+    };
   }, []);
 
   const locationId = useMemo(() => {
@@ -194,6 +213,7 @@ export function DailyRashiPhalamWidget({
     setPref(next);
     try {
       window.localStorage.setItem(PREF_STORAGE_KEY, JSON.stringify(next));
+      window.dispatchEvent(new CustomEvent(PILGRIM_PROFILE_EVENT, { detail: { key: PREF_STORAGE_KEY } }));
     } catch {
       // ignore quota errors
     }
@@ -222,6 +242,7 @@ export function DailyRashiPhalamWidget({
       const next = !prev;
       try {
         window.localStorage.setItem(MALAYALAM_PREF_KEY, String(next));
+        window.dispatchEvent(new CustomEvent(PILGRIM_PROFILE_EVENT, { detail: { key: MALAYALAM_PREF_KEY } }));
       } catch {
         // ignore
       }

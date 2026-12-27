@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { User } from 'firebase/auth';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -6,6 +7,7 @@ import {
   Copy,
   Flame,
   Globe,
+  Heart,
   MapPin,
   MessageCircle,
   Radio,
@@ -25,6 +27,11 @@ import { buildSocialShareUrl, getSafeShareUrl } from '../utils/socialShareHelper
 import type { AnyDeityRouteSlug } from './DeityPortalView';
 import type { ActiveTab } from './MovementLaunchView';
 import { SacredPhotoGalleryCarousel } from './SacredPhotoGalleryCarousel';
+import { PilgrimHubTabs, requestPilgrimHubTab, type PilgrimHubTabId } from './PilgrimHubTabs';
+import { PlatformMarketingKit } from './PlatformMarketingKit';
+import { KeralaTraditionsGuide } from './KeralaTraditionsGuide';
+import { formatPlatformCount } from '../utils/platformStatsLogic';
+import { usePilgrimProfile } from '../hooks/usePilgrimProfile';
 
 type ShowcaseFilter = 'all' | 'kannur' | 'major' | 'local';
 
@@ -61,14 +68,25 @@ function isValidContact(val: string): boolean {
 interface LaunchWebsiteViewProps {
   onOpenDeity: (slug: AnyDeityRouteSlug) => void;
   onOpenMuchilotTab: (tab: ActiveTab) => void;
+  activeDevotees?: number;
+  totalVisits?: number | null;
+  authReady?: boolean;
+  user?: User | null;
+  onSignIn?: () => void;
 }
 
 export function LaunchWebsiteView({
   onOpenDeity,
   onOpenMuchilotTab,
+  activeDevotees = 1,
+  totalVisits = null,
+  authReady = true,
+  user = null,
+  onSignIn = () => {},
 }: LaunchWebsiteViewProps) {
   const [filter, setFilter] = useState<ShowcaseFilter>('all');
   const [copiedLaunchLink, setCopiedLaunchLink] = useState(false);
+  const { favoriteSlugs, toggleFavorite } = usePilgrimProfile();
 
   // Validated launch invitation / temple committee RSVP form (stored locally on device)
   const [rsvpName, setRsvpName] = useState('');
@@ -157,6 +175,51 @@ export function LaunchWebsiteView({
     return [...major.slice(0, 2), ...kannur, ...major.slice(2), ...local];
   }, [filter, kavuCount, ayyappaShrineCount]);
 
+  const allTempleEntries = useMemo(() => {
+    const major = [
+      {
+        slug: 'muchilot' as AnyDeityRouteSlug,
+        name: 'Muchilot Bhagavathi Amma',
+        region: 'Kolathunadu · North Malabar',
+        accent: '#9B1C1C',
+      },
+      {
+        slug: 'ayyappa' as AnyDeityRouteSlug,
+        name: 'Swamy Ayyappa (Sabarimala)',
+        region: 'Pathanamthitta · Pan-India',
+        accent: '#14532D',
+      },
+      ...DEITY_PAGE_SLUGS.map((slug) => {
+        const cfg = DEITY_PAGES[slug];
+        return {
+          slug: slug as AnyDeityRouteSlug,
+          name: cfg.wordmark,
+          region: 'Major Kerala Tradition',
+          accent: cfg.theme.primary,
+        };
+      }),
+    ];
+    const kannur = KANNUR_TEMPLE_PAGE_SLUGS.map((slug) => {
+      const cfg = KANNUR_TEMPLE_PAGES[slug];
+      return {
+        slug: slug as AnyDeityRouteSlug,
+        name: cfg.wordmark,
+        region: 'Kannur Sacred Temple',
+        accent: cfg.theme.primary,
+      };
+    });
+    const local = LOCAL_DEITY_PAGE_SLUGS.map((slug) => {
+      const cfg = LOCAL_DEITY_PAGES[slug];
+      return {
+        slug: slug as AnyDeityRouteSlug,
+        name: cfg.wordmark,
+        region: 'Local & Theyyam Tradition',
+        accent: cfg.theme.primary,
+      };
+    });
+    return [...major.slice(0, 2), ...kannur, ...major.slice(2), ...local];
+  }, []);
+
   const handleCopyLink = async () => {
     try {
       await navigator.clipboard.writeText(shareUrl);
@@ -212,10 +275,10 @@ export function LaunchWebsiteView({
   };
 
   return (
-    <div className="space-y-16 lg:space-y-24 pt-4 lg:pt-6">
+    <div className="space-y-12 sm:space-y-16 lg:space-y-20 pt-4 lg:pt-6">
       {/* HERO: Single Dominant Cinematic Focal Frame */}
       <section className="space-y-0">
-        <div className="relative rounded-2xl overflow-hidden border border-[#D6CEBE] dark:border-[#344263] bg-[#140F0C] min-h-[460px] lg:min-h-[560px] flex items-end">
+        <div className="relative rounded-2xl overflow-hidden border border-[#D6CEBE] dark:border-[#344263] bg-[#140F0C] min-h-[410px] sm:min-h-[460px] lg:min-h-[560px] flex items-end">
           <img
             src={heroTempleLampsImg}
             alt="Traditional Kerala temple courtyard illuminated at dusk by glowing rows of brass nilavilakku oil lamps"
@@ -227,16 +290,21 @@ export function LaunchWebsiteView({
             className="absolute inset-0 bg-gradient-to-t from-[#120D0A]/92 via-[#120D0A]/52 to-[#120D0A]/18"
           />
 
-          <div className="relative z-10 w-full p-6 sm:p-10 lg:p-14 max-w-4xl space-y-5">
+          <div className="relative z-10 w-full p-5 sm:p-10 lg:p-14 max-w-4xl space-y-4 sm:space-y-5">
             <p className="text-xs sm:text-sm text-[#FDE68A] tracking-wide font-medium">
               Now Open · Muchilot Sangam · Saranam Ayyappa · Gods of Kerala
             </p>
-            <h1
-              className="font-serif font-semibold text-[#FBF9F5] leading-[1.06] tracking-tight text-balance"
-              style={{ fontSize: 'clamp(2.25rem, 4.4vw, 3.85rem)' }}
-            >
-              A Living Digital Sanctuary for Kerala’s Sacred Traditions
-            </h1>
+            <div className="space-y-1.5">
+              <h1
+                className="font-serif font-semibold text-[#FBF9F5] leading-[1.06] tracking-tight text-balance"
+                style={{ fontSize: 'clamp(2.1rem, 4.4vw, 3.85rem)' }}
+              >
+                A Living Digital Sanctuary for Kerala’s Sacred Traditions
+              </h1>
+              <p className="text-sm sm:text-base text-[#FDE68A]/90 font-[var(--font-malayalam)] leading-snug">
+                കേരളത്തിന്റെ പുണ്യ പാരമ്പര്യങ്ങൾക്കായുള്ള ഒരു ഡിജിറ്റൽ സങ്കേതം
+              </p>
+            </div>
             <p className="text-sm sm:text-base lg:text-lg text-[#E7DFD3] leading-relaxed max-w-2xl">
               Explore {totalDeityPages} separately curated deity pages, verified temple contacts
               across Kerala and India, interactive live pooja sanctum rituals, daily Panchangam and
@@ -265,51 +333,113 @@ export function LaunchWebsiteView({
           </div>
         </div>
 
-        {/* Full-Width Unboxed Scope Index Strip */}
-        <div className="mt-6 pt-6 pb-2 border-b border-[#E5DDD0] dark:border-[#26324E] grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-          <div>
-            <p className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1917] dark:text-[#F5EDE0] tabular-nums">
+        {/* Full-Width Scope Index Strip (aligned 4×1 desktop / 2×2 tablet) */}
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#E5DDD0] dark:bg-[#26324E] rounded-xl overflow-hidden border border-[#E5DDD0] dark:border-[#26324E] shadow-[0_6px_24px_-12px_rgba(28,25,23,0.08)]">
+          <div className="bg-[#FBF9F5]/95 dark:bg-[#131B2E]/95 p-5 sm:p-6 flex flex-col justify-between gap-1.5 h-full">
+            <p className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1917] dark:text-[#F5EDE0] tabular-nums leading-none">
               {totalDeityPages}
             </p>
-            <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#ABA397] mt-1">
+            <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#ABA397] leading-snug">
               Separate deity pages with isolated guides &amp; records
             </p>
           </div>
-          <div>
-            <p className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1917] dark:text-[#F5EDE0] tabular-nums">
+          <div className="bg-[#FBF9F5]/95 dark:bg-[#131B2E]/95 p-5 sm:p-6 flex flex-col justify-between gap-1.5 h-full">
+            <p className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1917] dark:text-[#F5EDE0] tabular-nums leading-none">
               {kavuCount}+
             </p>
-            <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#ABA397] mt-1">
+            <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#ABA397] leading-snug">
               Documented North Malabar Kavus with regional map view
             </p>
           </div>
-          <div>
-            <p className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1917] dark:text-[#F5EDE0] tabular-nums">
+          <div className="bg-[#FBF9F5]/95 dark:bg-[#131B2E]/95 p-5 sm:p-6 flex flex-col justify-between gap-1.5 h-full">
+            <p className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1917] dark:text-[#F5EDE0] tabular-nums leading-none">
               {FORUM_LANGUAGES.length}
             </p>
-            <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#ABA397] mt-1">
+            <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#ABA397] leading-snug">
               Indian scripts &amp; languages including Malayalam hymns
             </p>
           </div>
-          <div>
-            <p className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1917] dark:text-[#F5EDE0] tabular-nums">
-              {DIRECT_SHARE_PLATFORMS.length}
+          <div className="bg-[#FBF9F5]/95 dark:bg-[#131B2E]/95 p-5 sm:p-6 flex flex-col justify-between gap-1.5 h-full">
+            <p className="font-serif text-3xl sm:text-4xl font-semibold text-[#14532D] dark:text-[#86EFAC] tabular-nums leading-none">
+              {formatPlatformCount(activeDevotees)}
             </p>
-            <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#ABA397] mt-1">
-              Direct social outreach channels &amp; PNG share graphics
+            <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#ABA397] leading-snug">
+              Devotees active on this site right now
+              {totalVisits !== null && (
+                <span className="block text-[11px] font-medium text-[#1C1917] dark:text-[#F5EDE0] tabular-nums mt-0.5">
+                  {formatPlatformCount(totalVisits)} total visits recorded
+                </span>
+              )}
             </p>
           </div>
         </div>
       </section>
+
+      {/* Calm Quick Section Jump Strip */}
+      <nav
+        aria-label="Jump to home section"
+        className="flex items-center gap-2 overflow-x-auto pb-1"
+      >
+        {(
+          [
+            { tab: 'sanctuary' as PilgrimHubTabId, label: 'My Sanctuary' },
+            { tab: 'telecasts' as PilgrimHubTabId, label: 'Live Telecasts' },
+            { tab: 'promote' as PilgrimHubTabId, label: 'Reach & Share' },
+            { tab: 'growth' as PilgrimHubTabId, label: 'Growth & Revenue' },
+            { tab: 'weather' as PilgrimHubTabId, label: 'Weather & Muhurtham' },
+            { tab: 'countdowns' as PilgrimHubTabId, label: 'Countdowns' },
+            { tab: 'safety' as PilgrimHubTabId, label: 'Emergency & Camps' },
+            { tab: 'dress' as PilgrimHubTabId, label: 'Dress Code' },
+          ] as const
+        ).map((item) => (
+          <button
+            key={item.tab}
+            type="button"
+            onClick={() => {
+              requestPilgrimHubTab(item.tab);
+              document.getElementById('pilgrim-hub')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="h-9 inline-flex items-center justify-center px-3.5 rounded-lg text-xs font-medium border border-[#E5DDD0] dark:border-[#26324E] bg-[#FFFFFF]/85 dark:bg-[#12192B]/85 text-[#44403C] dark:text-[#D1C6B5] hover:text-[#9B1C1C] dark:hover:text-[#FDE68A] hover:border-[#9B1C1C]/40 dark:hover:border-[#FCD34D]/40 transition-colors whitespace-nowrap shrink-0"
+          >
+            {item.label}
+          </button>
+        ))}
+        <a
+          href="#traditions-comparison-guide"
+          className="h-9 inline-flex items-center justify-center px-3.5 rounded-lg text-xs font-medium border border-[#E5DDD0] dark:border-[#26324E] bg-[#FFFFFF]/85 dark:bg-[#12192B]/85 text-[#44403C] dark:text-[#D1C6B5] hover:text-[#9B1C1C] dark:hover:text-[#FDE68A] hover:border-[#9B1C1C]/40 dark:hover:border-[#FCD34D]/40 transition-colors whitespace-nowrap shrink-0"
+        >
+          Tradition Guide
+        </a>
+        <a
+          href="#deity-launch-directory"
+          className="h-9 inline-flex items-center justify-center px-3.5 rounded-lg text-xs font-medium border border-[#E5DDD0] dark:border-[#26324E] bg-[#FFFFFF]/85 dark:bg-[#12192B]/85 text-[#44403C] dark:text-[#D1C6B5] hover:text-[#9B1C1C] dark:hover:text-[#FDE68A] hover:border-[#9B1C1C]/40 dark:hover:border-[#FCD34D]/40 transition-colors whitespace-nowrap shrink-0"
+        >
+          All {totalDeityPages} Shrines
+        </a>
+      </nav>
+
+      {/* Collapsible Tabbed Pilgrim Hub */}
+      <PilgrimHubTabs
+        allTemples={allTempleEntries}
+        onOpenDeity={onOpenDeity}
+        activeDevotees={activeDevotees}
+        totalVisits={totalVisits}
+        authReady={authReady}
+        user={user}
+        onSignIn={onSignIn}
+      />
 
       {/* SECTION 01: Asymmetric Capabilities Bento */}
       <section className="space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E5DDD0] dark:border-[#26324E] pb-5">
           <div className="space-y-1.5 max-w-2xl">
             <p className="text-xs font-semibold text-[#9B1C1C] dark:text-[#F87171]">01. Platform Overview</p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1917] dark:text-[#F5EDE0] text-balance">
+            <h2 className="font-serif text-2xl sm:text-4xl font-semibold text-[#1C1917] dark:text-[#F5EDE0] text-balance">
               Everything Devotees &amp; Temple Committees Need in One Calm Place
             </h2>
+            <p className="text-xs sm:text-sm text-[#9B1C1C]/90 dark:text-[#FDE68A]/85 font-[var(--font-malayalam)]">
+              ഭക്തർക്കും ക്ഷേത്ര സമിതികൾക്കും വേണ്ട എല്ലാ സൗകര്യങ്ങളും ഒരിടത്ത്
+            </p>
           </div>
           <a
             href="#deity-launch-directory"
@@ -500,6 +630,15 @@ export function LaunchWebsiteView({
         </div>
       </section>
 
+      {/* Deep-Dive Kerala Sacred Traditions Comparison Guide */}
+      <KeralaTraditionsGuide
+        totalDeityPages={totalDeityPages}
+        majorCount={DEITY_PAGE_SLUGS.length + 2}
+        kannurCount={KANNUR_TEMPLE_PAGE_SLUGS.length}
+        regionalCount={LOCAL_DEITY_PAGE_SLUGS.length}
+        onOpenDeity={onOpenDeity}
+      />
+
       {/* Interactive Photo Gallery Carousel: Sacred Kavus, Temple Architecture & Theyyam Rituals */}
       <SacredPhotoGalleryCarousel
         sectionId="launch-photo-gallery"
@@ -511,9 +650,12 @@ export function LaunchWebsiteView({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
             <p className="text-xs font-semibold text-[#9B1C1C] dark:text-[#F87171]">02. Complete Sanctuary Index</p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1917] dark:text-[#F5EDE0]">
+            <h2 className="font-serif text-2xl sm:text-4xl font-semibold text-[#1C1917] dark:text-[#F5EDE0]">
               Explore All {totalDeityPages} Dedicated Deity Pages
             </h2>
+            <p className="text-xs sm:text-sm text-[#9B1C1C]/90 dark:text-[#FDE68A]/85 font-[var(--font-malayalam)]">
+              {totalDeityPages} പുണ്യ ക്ഷേത്രങ്ങളെയും ദേവതകളെയും കുറിച്ചുള്ള പ്രത്യേക പേജുകൾ
+            </p>
             <p className="text-sm text-[#57534E] dark:text-[#ABA397]">
               Each deity lives on its own isolated page with dedicated colors, heritage notes,
               contacts, Panchangam, and local preferences—never mixed together.
@@ -523,13 +665,13 @@ export function LaunchWebsiteView({
           <div
             role="tablist"
             aria-label="Filter deity pages"
-            className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFE9DD] dark:bg-[#1A243C] self-start"
+            className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFE9DD] dark:bg-[#1A243C] self-start max-w-full overflow-x-auto"
           >
             {[
               { id: 'all' as const, label: `All (${totalDeityPages})` },
               { id: 'kannur' as const, label: `Kannur Shrines (${KANNUR_TEMPLE_PAGE_SLUGS.length})` },
-              { id: 'major' as const, label: 'Major Shrines' },
-              { id: 'local' as const, label: 'Kavus & Regional' },
+              { id: 'major' as const, label: `Major Shrines (${DEITY_PAGE_SLUGS.length + 2})` },
+              { id: 'local' as const, label: `Regional & Theyyam (${LOCAL_DEITY_PAGE_SLUGS.length})` },
             ].map((tab) => {
               const active = filter === tab.id;
               return (
@@ -552,104 +694,137 @@ export function LaunchWebsiteView({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {deityEntries.map((deity) => (
-            <button
-              key={deity.slug}
-              type="button"
-              onClick={() => onOpenDeity(deity.slug)}
-              className="group text-left p-5 rounded-xl border border-[#E5DDD0] dark:border-[#26324E] bg-[#FFFFFF]/80 dark:bg-[#12192B]/80 hover:bg-[#FFFFFF] dark:hover:bg-[#182138] hover:border-[#C7B89E] dark:hover:border-[#53648D] transition-colors flex flex-col justify-between gap-3"
-            >
-              <div className="space-y-1.5">
-                <p
-                  className="text-xs font-medium"
-                  style={{ color: deity.accent }}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-stretch">
+          {deityEntries.map((deity) => {
+            const isFav = favoriteSlugs.includes(deity.slug);
+            return (
+              <div
+                key={deity.slug}
+                className="group brass-lamp-card relative h-full p-5 rounded-xl border border-[#E5DDD0] dark:border-[#26324E] bg-[#FFFFFF]/80 dark:bg-[#12192B]/80 hover:bg-[#FFFFFF] dark:hover:bg-[#182138] flex flex-col gap-3"
+              >
+                <button
+                  type="button"
+                  onClick={() => toggleFavorite(deity.slug)}
+                  aria-label={isFav ? `Remove ${deity.name} from favorites` : `Save ${deity.name} to favorites`}
+                  aria-pressed={isFav}
+                  title={isFav ? 'Saved to My Sanctuary' : 'Save to Favorites'}
+                  className={`absolute top-3.5 right-3.5 p-1.5 rounded-lg transition-colors ${
+                    isFav
+                      ? 'text-[#9B1C1C] dark:text-[#FCA5A5] bg-[#FEF2F2]/90 dark:bg-[#2F1419]/80'
+                      : 'text-[#78716C] dark:text-[#ABA397] hover:text-[#9B1C1C] dark:hover:text-[#FCA5A5] hover:bg-[#F4EFE6] dark:hover:bg-[#1E2A45]'
+                  }`}
                 >
-                  {deity.region}
-                </p>
-                <h3 className="font-serif text-xl font-semibold text-[#1C1917] dark:text-[#F5EDE0] group-hover:underline underline-offset-4 leading-snug">
-                  {deity.name}
-                </h3>
-                <p className="text-xs text-[#57534E] dark:text-[#ABA397] leading-relaxed line-clamp-2">
-                  {deity.summary}
-                </p>
+                  <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-current' : ''}`} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenDeity(deity.slug)}
+                  className="text-left flex flex-col h-full gap-3 flex-1 pr-6"
+                >
+                  <div className="space-y-1.5 flex-1">
+                    <p
+                      className="text-xs font-medium"
+                      style={{ color: deity.accent }}
+                    >
+                      {deity.region}
+                    </p>
+                    <h3 className="font-serif text-xl font-semibold text-[#1C1917] dark:text-[#F5EDE0] group-hover:underline underline-offset-4 leading-snug">
+                      {deity.name}
+                    </h3>
+                    <p className="text-xs text-[#57534E] dark:text-[#ABA397] leading-relaxed line-clamp-2">
+                      {deity.summary}
+                    </p>
+                  </div>
+                  <span className="mt-auto pt-2 inline-flex items-center gap-1 text-xs font-medium text-[#1C1917] dark:text-[#F5EDE0]">
+                    Open page
+                    <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                </button>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-[#1C1917] dark:text-[#F5EDE0]">
-                Open page
-                <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </span>
-            </button>
-          ))}
+            );
+          })}
         </div>
       </section>
 
-      {/* SECTION 03: Launch Announcement & Early Community RSVP */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-10 border-t border-[#E5DDD0] dark:border-[#26324E]">
-        <div className="lg:col-span-6 space-y-5">
-          <div className="space-y-2">
-            <p className="text-xs font-semibold text-[#9B1C1C] dark:text-[#F87171]">03. Share the Launch</p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1C1917] dark:text-[#F5EDE0] text-balance">
-              Help Spread the Word to Families &amp; Temple Committees
-            </h2>
-            <p className="text-sm sm:text-base text-[#44403C] dark:text-[#D1C6B5] leading-relaxed max-w-xl">
-              Share this launch page across WhatsApp family groups, Bhaktha Sabhas, and Kavu
-              committees so devotees everywhere have reliable contacts, festival dates, and sacred
-              texts in one respectful space.
-            </p>
+      {/* SECTION 03: Online Platform Marketing Kit & Community RSVP */}
+      <section className="space-y-10 pt-10 border-t border-[#E5DDD0] dark:border-[#26324E]">
+        <PlatformMarketingKit
+          allTemples={allTempleEntries}
+          activeDevotees={activeDevotees}
+          totalVisits={totalVisits}
+          onOpenDeity={onOpenDeity}
+          compact
+        />
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch pt-6 border-t border-[#E5DDD0] dark:border-[#26324E]">
+          <div className="lg:col-span-5 flex flex-col justify-between gap-6">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-[#9B1C1C] dark:text-[#F87171]">03. Spread the Word</p>
+              <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1C1917] dark:text-[#F5EDE0] text-balance">
+                Help Families &amp; Temple Committees Connect
+              </h2>
+              <p className="text-xs sm:text-sm text-[#9B1C1C]/90 dark:text-[#FDE68A]/85 font-[var(--font-malayalam)]">
+                കുടുംബങ്ങളിലേക്കും ക്ഷേത്ര സമിതികളിലേക്കും ഈ വിവരം പങ്കിടൂ
+              </p>
+              <p className="text-sm text-[#44403C] dark:text-[#D1C6B5] leading-relaxed">
+                Share this portal across WhatsApp family groups, Bhaktha Sabhas, and Kavu
+                committees so devotees everywhere have reliable contacts, festival dates, and live
+                broadcast links in one calm place.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5">
+              <a
+                href={buildSocialShareUrl('whatsapp', {
+                  title: 'Muchilot Sangam, Saranam Ayyappa & Gods of Kerala',
+                  message: launchMessage,
+                  url: shareUrl,
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#14532D] text-[#FBF9F5] text-xs font-medium hover:bg-[#0F3F22] transition-colors whitespace-nowrap shrink-0"
+              >
+                <MessageCircle className="w-4 h-4 shrink-0" />
+                WhatsApp
+              </a>
+              <a
+                href={buildSocialShareUrl('facebook', {
+                  title: 'Muchilot Sangam, Saranam Ayyappa & Gods of Kerala',
+                  message: launchMessage,
+                  url: shareUrl,
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#D6CEBE] dark:border-[#344263] bg-[#FFFFFF] dark:bg-[#12192B] text-[#1C1917] dark:text-[#F5EDE0] text-xs font-medium hover:border-[#1C1917] transition-colors whitespace-nowrap shrink-0"
+              >
+                <Share2 className="w-4 h-4 shrink-0" />
+                Facebook
+              </a>
+              <button
+                type="button"
+                onClick={() => void handleCopyLink()}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#D6CEBE] dark:border-[#344263] bg-[#F4EFE6] dark:bg-[#131B2E] text-[#1C1917] dark:text-[#F5EDE0] text-xs font-medium hover:border-[#9B1C1C] transition-colors whitespace-nowrap shrink-0"
+              >
+                {copiedLaunchLink ? (
+                  <Check className="w-4 h-4 shrink-0 text-[#14532D] dark:text-[#6EE7B7]" />
+                ) : (
+                  <Copy className="w-4 h-4 shrink-0" />
+                )}
+                {copiedLaunchLink ? 'Link Copied' : 'Copy Link'}
+              </button>
+            </div>
+
+            <div className="pt-3 border-t border-[#E5DDD0] dark:border-[#26324E] text-xs text-[#57534E] dark:text-[#ABA397] leading-relaxed flex items-start gap-2">
+              <Globe className="w-4 h-4 text-[#9B1C1C] dark:text-[#F87171] shrink-0 mt-0.5" />
+              <span>
+                Published temple helplines and booking links always point directly to official boards
+                (including Travancore Devaswom Board, Guruvayur, Malabar &amp; Cochin Devaswom
+                portals). Each deity archive maintains separate local data.
+              </span>
+            </div>
           </div>
 
-          <div className="flex flex-wrap gap-2.5 pt-1">
-            <a
-              href={buildSocialShareUrl('whatsapp', {
-                title: 'Muchilot Sangam, Saranam Ayyappa & Gods of Kerala',
-                message: launchMessage,
-                url: shareUrl,
-              })}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#14532D] text-[#FBF9F5] text-xs sm:text-sm font-medium hover:bg-[#0F3F22] transition-colors whitespace-nowrap shrink-0"
-            >
-              <MessageCircle className="w-4 h-4 shrink-0" />
-              Share on WhatsApp
-            </a>
-            <a
-              href={buildSocialShareUrl('facebook', {
-                title: 'Muchilot Sangam, Saranam Ayyappa & Gods of Kerala',
-                message: launchMessage,
-                url: shareUrl,
-              })}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#D6CEBE] dark:border-[#344263] bg-[#FFFFFF] dark:bg-[#12192B] text-[#1C1917] dark:text-[#F5EDE0] text-xs sm:text-sm font-medium hover:border-[#1C1917] dark:hover:border-[#FCD34D]/60 transition-colors whitespace-nowrap shrink-0"
-            >
-              <Share2 className="w-4 h-4 shrink-0" />
-              Share on Facebook
-            </a>
-            <button
-              type="button"
-              onClick={() => void handleCopyLink()}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#D6CEBE] dark:border-[#344263] bg-[#F4EFE6] dark:bg-[#131B2E] text-[#1C1917] dark:text-[#F5EDE0] text-xs sm:text-sm font-medium hover:border-[#9B1C1C] dark:hover:border-[#F87171]/70 transition-colors whitespace-nowrap shrink-0"
-            >
-              {copiedLaunchLink ? (
-                <Check className="w-4 h-4 shrink-0 text-[#14532D] dark:text-[#6EE7B7]" />
-              ) : (
-                <Copy className="w-4 h-4 shrink-0" />
-              )}
-              {copiedLaunchLink ? 'Link Copied' : 'Copy Launch Link'}
-            </button>
-          </div>
-
-          <div className="pt-4 border-t border-[#E5DDD0] dark:border-[#26324E] text-xs text-[#57534E] dark:text-[#ABA397] leading-relaxed flex items-start gap-2">
-            <Globe className="w-4 h-4 text-[#9B1C1C] dark:text-[#F87171] shrink-0 mt-0.5" />
-            <span>
-              Published temple helplines and booking links always point directly to official boards
-              (including Travancore Devaswom Board, Guruvayur, Malabar &amp; Cochin Devaswom
-              portals). Each deity archive maintains separate local data.
-            </span>
-          </div>
-        </div>
-
-        <div className="lg:col-span-6 rounded-2xl border border-[#D6CEBE] dark:border-[#344263] bg-[#F4EFE6]/85 dark:bg-[#131B2E]/85 p-6 sm:p-8 space-y-5">
+          <div className="lg:col-span-7 rounded-2xl border border-[#D6CEBE] dark:border-[#344263] bg-[#F4EFE6]/85 dark:bg-[#131B2E]/85 p-6 sm:p-8 space-y-5">
           <div className="space-y-1">
             <p className="text-xs font-semibold text-[#92400E] dark:text-[#FCD34D]">Launch Updates &amp; Temple Listings</p>
             <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1C1917] dark:text-[#F5EDE0]">
@@ -759,6 +934,7 @@ export function LaunchWebsiteView({
               <span className="text-[#57534E] dark:text-[#ABA397] tabular-nums">{latestRsvp.createdAt}</span>
             </div>
           )}
+          </div>
         </div>
       </section>
     </div>

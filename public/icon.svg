@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#B91C1C" />
+      <stop offset="55%" stop-color="#8A1414" />
+      <stop offset="100%" stop-color="#520B0B" />
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="40%" r="36%">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.55" />
+      <stop offset="55%" stop-color="#F59E0B" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="brass" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#B45309" />
+      <stop offset="32%" stop-color="#FCD34D" />
+      <stop offset="58%" stop-color="#F59E0B" />
+      <stop offset="85%" stop-color="#D97706" />
+      <stop offset="100%" stop-color="#92400E" />
+    </linearGradient>
+    <linearGradient id="flameOuter" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#FFFBEB" />
+      <stop offset="38%" stop-color="#FDE047" />
+      <stop offset="78%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#EA580C" />
+    </linearGradient>
+    <linearGradient id="goldRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="50%" stop-color="#D97706" />
+      <stop offset="100%" stop-color="#FCD34D" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="512" height="512" fill="url(#bg)" />
+  <circle cx="256" cy="200" r="190" fill="url(#halo)" />
+
+  <!-- Subtle temple gold concentric border -->
+  <circle cx="256" cy="256" r="204" fill="none" stroke="url(#goldRing)" stroke-width="5" stroke-opacity="0.8" />
+  <circle cx="256" cy="256" r="188" fill="none" stroke="#FDE68A" stroke-width="1.5" stroke-opacity="0.4" />
+
+  <!-- Radiance rays behind flame -->
+  <g stroke="#FDE68A" stroke-width="3" stroke-linecap="round" stroke-opacity="0.55">
+    <line x1="256" y1="88" x2="256" y2="106" />
+    <line x1="210" y1="102" x2="219" y2="117" />
+    <line x1="302" y1="102" x2="293" y2="117" />
+    <line x1="176" y1="138" x2="191" y2="147" />
+    <line x1="336" y1="138" x2="321" y2="147" />
+  </g>
+
+  <!-- Sacred Flame -->
+  <path d="M256 122 C282 162, 294 188, 286 212 C279 232, 267 240, 256 240 C245 240, 233 232, 226 212 C218 188, 230 162, 256 122 Z" fill="url(#flameOuter)" />
+  <path d="M256 164 C269 186, 273 203, 268 218 C264 228, 260 233, 256 233 C252 233, 248 228, 244 218 C239 203, 243 186, 256 164 Z" fill="#FFFBEB" />
+
+  <!-- Nilavilakku Oil Basin (Thattu) -->
+  <path d="M160 242 Q256 254 352 242 Q342 276 256 280 Q170 276 160 242 Z" fill="url(#brass)" />
+  <ellipse cx="256" cy="242" rx="96" ry="11" fill="#FDE68A" fill-opacity="0.7" />
+  <ellipse cx="256" cy="242" rx="76" ry="6" fill="#92400E" fill-opacity="0.55" />
+
+  <!-- Decorative Neck Ring -->
+  <path d="M222 278 Q256 286 290 278 L280 296 Q256 302 232 296 Z" fill="url(#brass)" />
+
+  <!-- Tapered Brass Stem -->
+  <path d="M242 296 L270 296 L264 362 L248 362 Z" fill="url(#brass)" />
+  <ellipse cx="256" cy="322" rx="18" ry="6" fill="#FCD34D" />
+  <ellipse cx="256" cy="346" rx="15" ry="5" fill="#F59E0B" />
+
+  <!-- Pedestal Base -->
+  <path d="M234 362 Q256 356 278 362 L322 396 Q256 408 190 396 Z" fill="url(#brass)" />
+  <rect x="182" y="394" width="148" height="14" rx="7" fill="url(#brass)" />
+</svg>

@@ -416,7 +416,7 @@ export function ForumView({
   };
 
   return (
-    <div className="pt-4 lg:pt-8 space-y-8">
+    <div className="pt-4 lg:pt-6 space-y-8 sm:space-y-10">
       {/* Header */}
       <header className="pb-8 border-b border-[#E5DDD0] dark:border-[#26324E] flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div>

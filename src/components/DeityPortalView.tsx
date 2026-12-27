@@ -37,6 +37,7 @@ import {
   getSafeShareUrl,
 } from '../utils/socialShareHelpers';
 import { SacredImage } from './SacredImage';
+import { TempleLiveTelecastsCard } from './TempleLiveTelecastsCard';
 
 export type AnyDeityRouteSlug =
   | 'muchilot'
@@ -337,24 +338,23 @@ export function DeityPortalView({
   ];
 
   return (
-    <div className="space-y-16 lg:space-y-20">
-      {/* Compact Breadcrumb Back to Gods of Kerala Directory */}
-      <div className="pt-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <button
-          type="button"
-          onClick={() => onNavigateRoute('kerala')}
-          className="inline-flex items-center gap-1.5 font-medium text-[#44403C] dark:text-[#D1C6B5] hover:text-[#1C1917] dark:hover:text-[#FFFBEB] transition-colors whitespace-nowrap shrink-0"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          Gods of Kerala Directory
-        </button>
-        <span className="text-[#57534E] dark:text-[#ABA397]">{config.heroEyebrow}</span>
-      </div>
+    <div className="space-y-12 sm:space-y-16 lg:space-y-20">
+      {/* Hero Exhibition Split with Breadcrumb */}
+      <section className="pt-4 lg:pt-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+          <button
+            type="button"
+            onClick={() => onNavigateRoute('kerala')}
+            className="inline-flex items-center gap-1.5 font-medium text-[#44403C] dark:text-[#D1C6B5] hover:text-[#1C1917] dark:hover:text-[#FFFBEB] transition-colors whitespace-nowrap shrink-0"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Gods of Kerala Directory
+          </button>
+          <span className="text-[#57534E] dark:text-[#ABA397]">{config.heroEyebrow}</span>
+        </div>
 
-      {/* Hero Exhibition Split — Aligned with Muchilot Bhagavathi Amma */}
-      <section className="-mt-8 lg:-mt-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          <div className="lg:col-span-7 min-w-0 flex flex-col justify-between py-2">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+          <div className="lg:col-span-7 min-w-0 flex flex-col justify-between py-1">
             <div>
               <p
                 className="text-xs uppercase tracking-[0.18em] font-semibold mb-4"
@@ -414,8 +414,8 @@ export function DeityPortalView({
           </div>
         </div>
 
-        {/* 4-Column Navigation Index Strip — Aligned with Muchilot Bhagavathi Amma */}
-        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 rounded-xl overflow-hidden border border-[#E5DDD0] dark:border-[#26324E] bg-[#F4EFE6]/90 dark:bg-[#131B2E]/90 shadow-[0_6px_24px_-12px_rgba(28,25,23,0.1)] divide-y sm:divide-y-0 sm:divide-x divide-[#E5DDD0] dark:divide-[#26324E]">
+        {/* 4-Column Navigation Index Strip — Aligned 4×1 desktop / 2×2 tablet */}
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#E5DDD0] dark:bg-[#26324E] rounded-xl overflow-hidden border border-[#E5DDD0] dark:border-[#26324E] shadow-[0_6px_24px_-12px_rgba(28,25,23,0.1)]">
           {indexCards.map((card) => {
             const active = sectionTab === card.id;
             return (
@@ -424,8 +424,10 @@ export function DeityPortalView({
                 type="button"
                 onClick={() => setSectionTab(card.id)}
                 style={active ? { boxShadow: `inset 0 3px 0 0 ${config.theme.primary}` } : undefined}
-                className={`text-left p-5 sm:p-6 transition-colors group flex flex-col justify-between gap-2 ${
-                  active ? 'bg-[#FFFFFF]/80 dark:bg-[#12192B]/80' : 'hover:bg-[#EBE3D5]/80 dark:hover:bg-[#1E2A45]/80'
+                className={`h-full text-left p-5 sm:p-6 transition-colors group flex flex-col justify-between gap-2 ${
+                  active
+                    ? 'bg-[#FFFFFF] dark:bg-[#17213A]'
+                    : 'bg-[#F4EFE6] dark:bg-[#131B2E] hover:bg-[#EBE3D5] dark:hover:bg-[#1E2A45]'
                 }`}
               >
                 <div>
@@ -699,7 +701,7 @@ export function DeityPortalView({
               {config.relatedPages.map((rel) => (
                 <div
                   key={rel.slug}
-                  className="p-6 rounded-xl border border-[#E5DDD0] dark:border-[#26324E] bg-[#FFFFFF]/80 dark:bg-[#12192B]/80 hover:bg-[#FFFFFF] dark:hover:bg-[#182138] hover:border-[#C7B89E] dark:hover:border-[#53648D] hover:shadow-[0_10px_28px_-14px_rgba(28,25,23,0.14)] transition-all duration-200 flex flex-col justify-between"
+                  className="brass-lamp-card p-6 rounded-xl border border-[#E5DDD0] dark:border-[#26324E] bg-[#FFFFFF]/80 dark:bg-[#12192B]/80 hover:bg-[#FFFFFF] dark:hover:bg-[#182138] flex flex-col justify-between"
                 >
                   <div>
                     <p className="text-xs font-semibold mb-2" style={accentTextStyle}>
@@ -871,6 +873,8 @@ export function DeityPortalView({
               </tbody>
             </table>
           </div>
+
+          <TempleLiveTelecastsCard deitySlug={config.slug} compact />
         </div>
       )}
 

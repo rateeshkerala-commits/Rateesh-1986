@@ -1,16 +1,26 @@
-import { initializeApp } from 'firebase/app';
+import { getApp, getApps, initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { doc, getDocFromServer, initializeFirestore } from 'firebase/firestore';
+import {
+  doc,
+  enableNetwork,
+  getDocFromServer,
+  initializeFirestore,
+  type FirestoreSettings,
+} from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
-const app = initializeApp(firebaseConfig);
-export const db = initializeFirestore(
-  app,
-  {
-    experimentalAutoDetectLongPolling: true,
-  },
-  firebaseConfig.firestoreDatabaseId
-);
+const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+const firestoreSettings: FirestoreSettings =
+  typeof window !== 'undefined'
+    ? {
+        // Force HTTP long polling in browsers so sandboxed iframes and proxies do not stall 10s on WebChannel probes
+        experimentalForceLongPolling: true,
+        ignoreUndefinedProperties: true,
+      }
+    : {
+        ignoreUndefinedProperties: true,
+      };
+export const db = initializeFirestore(app, firestoreSettings, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
@@ -26,6 +36,8 @@ export function isFirestoreOfflineError(error: unknown): boolean {
     code === 'unavailable' ||
     msg.includes('client is offline') ||
     msg.includes('could not reach cloud firestore') ||
+    msg.includes("backend didn't respond") ||
+    msg.includes('operate in offline mode') ||
     msg.includes('network error') ||
     msg.includes('failed to fetch')
   );
@@ -83,17 +95,36 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
+let connectionCheckInFlight = false;
+
 async function testConnection() {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return;
+  }
+  if (connectionCheckInFlight) return;
+  connectionCheckInFlight = true;
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
     if (isFirestoreOfflineError(error)) {
       console.warn('Firestore backend is temporarily unreachable; running in offline-tolerant mode.');
     }
+  } finally {
+    connectionCheckInFlight = false;
   }
 }
 
 void testConnection();
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', () => {
+    void enableNetwork(db)
+      .then(() => testConnection())
+      .catch(() => {
+        // remain in offline-tolerant mode until network stabilizes
+      });
+  });
+}
 
 export const BLUEPRINT_LIMITS = {
   DISPLAY_NAME_MAX: 80,

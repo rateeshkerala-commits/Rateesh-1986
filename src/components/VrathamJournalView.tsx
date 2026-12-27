@@ -100,7 +100,7 @@ export function VrathamJournalView({
   const selectedCount = draft.dailyChecklist.length;
 
   return (
-    <div className="pt-4 lg:pt-8 space-y-12">
+    <div className="pt-4 lg:pt-6 space-y-8 sm:space-y-10">
       <header className="pb-8 border-b border-[#E5DDD0] dark:border-[#26324E] flex flex-col sm:flex-row sm:items-end justify-between gap-6">
         <div>
           <p className="text-xs uppercase tracking-[0.18em] text-[#9B1C1C] dark:text-[#F87171] font-semibold mb-3">

@@ -413,14 +413,14 @@ export function LivePoojaView({
     (activeSession.isReference || (Boolean(userUid) && activeSession.hostId === userUid));
 
   return (
-    <div className="pt-2 lg:pt-4 space-y-7">
+    <div className="pt-4 lg:pt-6 space-y-8 sm:space-y-10">
       {/* Header */}
-      <header className="pb-6 border-b border-[#E5DDD0] dark:border-[#26324E] flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+      <header className="pb-8 border-b border-[#E5DDD0] dark:border-[#26324E] flex flex-col sm:flex-row sm:items-end justify-between gap-6">
         <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-[#9B1C1C] dark:text-[#F87171] font-semibold mb-2">
+          <p className="text-xs uppercase tracking-[0.18em] text-[#9B1C1C] dark:text-[#F87171] font-semibold mb-3">
             {LANGUAGE_METADATA[preferredLanguage].invocation} · Live Online Kavu
           </p>
-          <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-[#1C1917] dark:text-[#F5EDE0] text-balance mb-2.5">
+          <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-[#1C1917] dark:text-[#F5EDE0] text-balance mb-3">
             Join Live Thottam &amp; Digital Pooja
           </h1>
           <p className="text-sm sm:text-base text-[#44403C] dark:text-[#D1C6B5] leading-relaxed max-w-2xl">

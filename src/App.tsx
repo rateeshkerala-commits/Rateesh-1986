@@ -18,7 +18,7 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
-import { ArrowUp, Languages, Menu, Moon, Sun, X } from 'lucide-react';
+import { ArrowUp, Languages, Menu, Moon, Route, Search, Sun, X } from 'lucide-react';
 import { AnimatePresence, motion, MotionConfig, useScroll, useSpring } from 'motion/react';
 import { AyyappaPortalView } from './components/AyyappaPortalView';
 import { CompleteGuideView } from './components/CompleteGuideView';
@@ -45,6 +45,15 @@ import {
   type UnityPledgeRecord,
 } from './components/MovementLaunchView';
 import { GlobalAudioPlayerWidget } from './components/GlobalAudioPlayerWidget';
+import { GlobalQuickSearchModal } from './components/GlobalQuickSearchModal';
+import { PilgrimageItineraryModal } from './components/PilgrimageItineraryModal';
+import { FestivalCountdownWidget } from './components/FestivalCountdownWidget';
+import { TempleWeatherMuhurthamWidget } from './components/TempleWeatherMuhurthamWidget';
+import { EmergencyHelplinesCard } from './components/EmergencyHelplinesCard';
+import { OfflineIndicator } from './components/OfflineIndicator';
+import { MobileBottomNav } from './components/MobileBottomNav';
+import { requestPilgrimHubTab } from './components/PilgrimHubTabs';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { ShrinesStepsView } from './components/ShrinesStepsView';
 import { VrathamJournalView, type VrathamState } from './components/VrathamJournalView';
 import {
@@ -54,8 +63,10 @@ import {
   type PoojaSessionRecord,
 } from './data/muchilotGuideData';
 import { useRecitationPlayer } from './hooks/useRecitationPlayer';
+import { usePlatformStats, type PresenceTabKey } from './hooks/usePlatformStats';
 import { useTempleTheme } from './hooks/useTempleTheme';
 import { TempleNightAmbience } from './components/TempleNightAmbience';
+import { formatPlatformCount } from './utils/platformStatsLogic';
 import {
   auth,
   BLUEPRINT_LIMITS,
@@ -155,6 +166,8 @@ export default function App() {
   });
   const [activeTab, setActiveTab] = useState<ActiveTab>('sangam');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [quickSearchOpen, setQuickSearchOpen] = useState(false);
+  const [itineraryOpen, setItineraryOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [openSocialToken, setOpenSocialToken] = useState(0);
 
@@ -162,6 +175,56 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
+
+  const presenceTab: PresenceTabKey = showLaunchSite
+    ? 'sangam'
+    : activeTradition === 'muchilot'
+      ? activeTab
+      : 'guide';
+  const platformStats = usePlatformStats(presenceTab);
+
+  // Sync page title & meta description dynamically as devotees explore individual portals
+  useEffect(() => {
+    const baseTitle = 'Gods world of Kerala – 52 Temples, Maps & Panchangam';
+    const baseDesc =
+      'Explore 52 Kerala temple and deity pages with Google Maps routes, daily Panchangam, Rashi horoscopes, Theyyam guides, live telecasts, and verified contacts.';
+
+    let title = baseTitle;
+    let desc = baseDesc;
+    if (!showLaunchSite) {
+      if (activeTradition === 'muchilot') {
+        title = 'Muchilot Bhagavathi Amma · Muchilot Sangam | Gods world of Kerala';
+        desc = 'Guide to Muchilot Bhagavathi Amma, 58+ North Malabar Kavus, Thottam Pattu audio, live pooja sanctum, and community forum.';
+      } else if (activeTradition === 'ayyappa') {
+        title = 'Swamy Ayyappa (Sabarimala) Guide | Gods world of Kerala';
+        desc = 'Sabarimala pilgrimage guide with 18 Sacred Steps, 41-day Mandala Vratham, verified temple contacts, and live telecast channels.';
+      } else if (activeTradition === 'kerala') {
+        title = `All ${TOTAL_STANDALONE_PAGES} Kerala Temples & Deities | Gods world of Kerala`;
+        desc = 'Browse all 52 standalone Kerala god, goddess, and historic temple pages with routes, timings, and official board contacts.';
+      } else {
+        const cfg = ALL_DEITY_PAGE_CONFIGS[activeTradition];
+        if (cfg) {
+          title = `${cfg.wordmark} | Gods world of Kerala`;
+          desc = cfg.headerSummary;
+        }
+      }
+    }
+
+    document.title = title;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute('content', desc);
+  }, [showLaunchSite, activeTradition]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setQuickSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     const onQuotaExceeded = () => setMapsQuotaExceeded(true);
@@ -1220,14 +1283,35 @@ export default function App() {
                     Live Pooja
                   </button>
                 </nav>
-                <div className="flex items-center gap-2.5 shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setQuickSearchOpen(true)}
+                    aria-label="Quick search across temples, chants, and tools"
+                    title="Quick Search (Ctrl/⌘ K)"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium border border-[#D6CEBE] dark:border-[#344263] bg-[#F4EFE6] dark:bg-[#162038] text-[#1C1917] dark:text-[#F5EDE0] hover:border-[#9B1C1C] dark:hover:border-[#FCD34D]/60 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <Search className="w-3.5 h-3.5 shrink-0" />
+                    <span className="hidden sm:inline">Search</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setItineraryOpen(true)}
+                    aria-label="Open pilgrimage itinerary builder"
+                    title="Pilgrimage Trip Planner"
+                    className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium border border-[#D6CEBE] dark:border-[#344263] bg-[#F4EFE6] dark:bg-[#162038] text-[#1C1917] dark:text-[#F5EDE0] hover:border-[#1E3A5F] dark:hover:border-[#93C5FD]/60 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <Route className="w-3.5 h-3.5 shrink-0" />
+                    <span>Trip Plan</span>
+                  </button>
+                  <PWAInstallButton />
                   <button
                     type="button"
                     onClick={toggleTheme}
                     aria-label={isNight ? 'Switch to Day Mode' : 'Switch to Temple Night Mode'}
                     aria-pressed={isNight}
                     title={isNight ? 'Switch to Day Mode' : 'Switch to Temple Night Mode'}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#D6CEBE] dark:border-[#FCD34D]/35 bg-[#F4EFE6] dark:bg-[#162038] text-[#1C1917] dark:text-[#FDE68A] hover:border-[#9B1C1C] dark:hover:border-[#F59E0B] transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs font-medium border border-[#D6CEBE] dark:border-[#FCD34D]/35 bg-[#F4EFE6] dark:bg-[#162038] text-[#1C1917] dark:text-[#FDE68A] hover:border-[#9B1C1C] dark:hover:border-[#F59E0B] transition-colors whitespace-nowrap shrink-0"
                   >
                     {isNight ? <Sun className="w-3.5 h-3.5 shrink-0" /> : <Moon className="w-3.5 h-3.5 shrink-0" />}
                     <span className="hidden sm:inline">{isNight ? 'Day' : 'Night'}</span>
@@ -1235,9 +1319,9 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => switchTradition('muchilot')}
-                    className="px-4 py-2 rounded-lg text-xs font-medium bg-[#1C1917] dark:bg-[#253252] dark:border dark:border-[#FCD34D]/30 text-[#FBF9F5] hover:bg-[#332E2A] dark:hover:bg-[#304067] transition-colors whitespace-nowrap shrink-0"
+                    className="px-3 sm:px-4 py-2 rounded-lg text-xs font-medium bg-[#1C1917] dark:bg-[#253252] dark:border dark:border-[#FCD34D]/30 text-[#FBF9F5] hover:bg-[#332E2A] dark:hover:bg-[#304067] transition-colors whitespace-nowrap shrink-0"
                   >
-                    Enter Sanctuary
+                    Enter
                   </button>
                 </div>
               </div>
@@ -1247,10 +1331,15 @@ export default function App() {
               <LaunchWebsiteView
                 onOpenDeity={switchTradition}
                 onOpenMuchilotTab={openMuchilotTab}
+                activeDevotees={platformStats.activeDevotees}
+                totalVisits={platformStats.totalVisits}
+                authReady={authReady}
+                user={user}
+                onSignIn={handleSignIn}
               />
             </main>
 
-            <footer className="border-t border-[#E5DDD0] dark:border-[#26324E] bg-[#F4EFE6]/85 dark:bg-[#131B2E]/85 py-10 px-4 sm:px-6">
+            <footer className="border-t border-[#E5DDD0] dark:border-[#26324E] bg-[#F4EFE6]/85 dark:bg-[#131B2E]/85 pt-10 pb-28 lg:py-10 px-4 sm:px-6">
               <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between gap-6 text-xs text-[#57534E] dark:text-[#ABA397]">
                 <div className="space-y-1.5 max-w-lg">
                   <p className="font-serif text-base font-semibold text-[#1C1917] dark:text-[#F5EDE0]">
@@ -1293,6 +1382,23 @@ export default function App() {
                     Live Pooja
                   </button>
                 </div>
+              </div>
+              <div className="max-w-6xl mx-auto mt-5 pt-4 border-t border-[#E5DDD0]/80 dark:border-[#26324E]/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-[#57534E] dark:text-[#ABA397]">
+                <span className="tabular-nums">
+                  Active devotees now:{' '}
+                  <strong className="text-[#14532D] dark:text-[#86EFAC]">
+                    {formatPlatformCount(platformStats.activeDevotees)}
+                  </strong>
+                  {platformStats.totalVisits !== null && (
+                    <>
+                      {' '}· Total visits:{' '}
+                      <strong className="text-[#1C1917] dark:text-[#F5EDE0]">
+                        {formatPlatformCount(platformStats.totalVisits)}
+                      </strong>
+                    </>
+                  )}
+                </span>
+                <span>Share freely with families &amp; temple committees worldwide</span>
               </div>
             </footer>
           </>
@@ -1351,16 +1457,37 @@ export default function App() {
                   Gods of Kerala ({TOTAL_STANDALONE_PAGES})
                 </button>
               </div>
-              <div className="flex items-center gap-3 shrink-0">
-                <span className="hidden md:inline text-[11px] text-[#57534E] dark:text-[#ABA397] whitespace-nowrap">
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setQuickSearchOpen(true)}
+                  aria-label="Quick search across temples, chants, and tools"
+                  title="Quick Search (Ctrl/⌘ K)"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border border-[#D6CEBE] dark:border-[#344263] bg-[#FBF9F5] dark:bg-[#19233D] text-[#1C1917] dark:text-[#F5EDE0] hover:border-[#9B1C1C] dark:hover:border-[#FCD34D]/60 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Search className="w-3 h-3 shrink-0" />
+                  <span className="hidden sm:inline">Search</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setItineraryOpen(true)}
+                  aria-label="Open pilgrimage itinerary builder"
+                  title="Pilgrimage Trip Planner"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border border-[#D6CEBE] dark:border-[#344263] bg-[#FBF9F5] dark:bg-[#19233D] text-[#1C1917] dark:text-[#F5EDE0] hover:border-[#1E3A5F] dark:hover:border-[#93C5FD]/60 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Route className="w-3 h-3 shrink-0" />
+                  <span className="hidden sm:inline">Trip Plan</span>
+                </button>
+                <span className="hidden lg:inline text-[11px] text-[#57534E] dark:text-[#ABA397] whitespace-nowrap">
                   {activeIndividualDeity
-                    ? `${activeIndividualDeity.wordmark} · Standalone Page`
+                    ? `${activeIndividualDeity.wordmark}`
                     : activeTradition === 'ayyappa'
-                      ? 'Swamy Ayyappa · Standalone Page'
+                      ? 'Swamy Ayyappa'
                       : activeTradition === 'kerala'
-                        ? 'Separate Deity Directory'
-                        : 'Muchilot Bhagavathi · Standalone Page'}
+                        ? `${TOTAL_STANDALONE_PAGES} Deity Pages`
+                        : 'Muchilot Bhagavathi'}
                 </span>
+                <PWAInstallButton compact />
                 <button
                   type="button"
                   onClick={toggleTheme}
@@ -1520,7 +1647,7 @@ export default function App() {
                   onClick={() => switchTradition('kerala')}
                   className="px-3.5 py-2 rounded-lg text-xs font-medium border border-[#D6CEBE] dark:border-[#344263] bg-[#FBF9F5] dark:bg-[#0C111E] text-[#1C1917] dark:text-[#F5EDE0] hover:border-[#1E3A5F] dark:hover:border-[#93C5FD]/70 transition-colors whitespace-nowrap shrink-0"
                 >
-                  {activeTradition === 'kerala' ? '20 Separate Pages' : 'All Gods'}
+                  {activeTradition === 'kerala' ? `${TOTAL_STANDALONE_PAGES} Pages` : 'All Gods'}
                 </button>
               )}
             </div>
@@ -1608,6 +1735,16 @@ export default function App() {
                   </button>
                   <button
                     type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setItineraryOpen(true);
+                    }}
+                    className="w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#292524] dark:text-[#EAE0D0] hover:bg-[#EBE3D5] dark:hover:bg-[#1E2A45] transition-colors"
+                  >
+                    Pilgrimage Itinerary Builder
+                  </button>
+                  <button
+                    type="button"
                     onClick={openSocialConnect}
                     className="w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#292524] dark:text-[#EAE0D0] hover:bg-[#EBE3D5] dark:hover:bg-[#1E2A45] transition-colors"
                   >
@@ -1620,6 +1757,7 @@ export default function App() {
                   >
                     Kavu Offerings &amp; Prayer Journal
                   </button>
+                  <PWAInstallButton fullWidth label="Install App for Offline Use" />
                   {!user && (
                     <button
                       type="button"
@@ -1682,22 +1820,38 @@ export default function App() {
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             >
               {activeTab === 'sangam' && (
-                <MovementLaunchView
-                  onNavigate={navigate}
-                  onOpenRecitations={openRecitations}
-                  recitation={recitation}
-                  userUid={user?.uid ?? null}
-                  userName={user?.displayName ?? null}
-                  onSignIn={handleSignIn}
-                  pledges={pledges}
-                  onSubmitPledge={handleSubmitPledge}
-                  liveRoomCount={poojaSessions.length + STARTER_POOJA_SESSIONS.length}
-                  liveParticipantTotal={[...poojaSessions, ...STARTER_POOJA_SESSIONS].reduce(
-                    (sum, s) => sum + s.participantCount,
-                    0
-                  )}
-                  preferredLanguage={preferredLanguage}
-                />
+                <>
+                  <MovementLaunchView
+                    onNavigate={navigate}
+                    onOpenRecitations={openRecitations}
+                    recitation={recitation}
+                    userUid={user?.uid ?? null}
+                    userName={user?.displayName ?? null}
+                    onSignIn={handleSignIn}
+                    pledges={pledges}
+                    onSubmitPledge={handleSubmitPledge}
+                    liveRoomCount={poojaSessions.length + STARTER_POOJA_SESSIONS.length}
+                    liveParticipantTotal={[...poojaSessions, ...STARTER_POOJA_SESSIONS].reduce(
+                      (sum, s) => sum + s.participantCount,
+                      0
+                    )}
+                    preferredLanguage={preferredLanguage}
+                  />
+                  <div className="mt-8 space-y-4">
+                    <FestivalCountdownWidget
+                      onOpenDeity={switchTradition}
+                      defaultMalayalam={preferredLanguage === 'Malayalam'}
+                      compact
+                    />
+                    <TempleWeatherMuhurthamWidget
+                      defaultLocationId="kannur"
+                      defaultDayOffset={1}
+                      accentColor="#9B1C1C"
+                      compact
+                    />
+                    <EmergencyHelplinesCard defaultRegion="north-malabar" compact />
+                  </div>
+                </>
               )}
 
               {activeTab === 'guide' && <CompleteGuideView recitation={recitation} />}
@@ -1863,7 +2017,7 @@ export default function App() {
               transition={{ duration: 0.18 }}
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               aria-label="Back to top"
-              className={`fixed bottom-4 right-4 z-30 h-10 px-3.5 rounded-full bg-[#1C1917]/90 dark:bg-[#253252]/90 backdrop-blur-sm text-[#FBF9F5] text-xs font-medium shadow-lg transition-colors inline-flex items-center gap-1.5 ${
+              className={`fixed bottom-[8.25rem] lg:bottom-4 right-4 z-30 h-10 px-3.5 rounded-full bg-[#1C1917]/90 dark:bg-[#253252]/90 backdrop-blur-sm text-[#FBF9F5] text-xs font-medium shadow-lg transition-colors inline-flex items-center gap-1.5 ${
                 activeTradition === 'ayyappa'
                   ? 'hover:bg-[#14532D]'
                   : activeTradition === 'kerala'
@@ -1896,7 +2050,7 @@ export default function App() {
         />
 
         {/* Dedicated Footer Scoped Strictly to the Active God Page */}
-        <footer className="border-t border-[#E5DDD0] dark:border-[#26324E] bg-[#F4EFE6]/85 dark:bg-[#131B2E]/85 pt-12 pb-24 px-4 sm:px-6">
+        <footer className="border-t border-[#E5DDD0] dark:border-[#26324E] bg-[#F4EFE6]/85 dark:bg-[#131B2E]/85 pt-12 pb-36 lg:pb-24 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto text-xs text-[#57534E] dark:text-[#ABA397]">
             {activeTradition === 'muchilot' && (
               <div className="flex flex-col md:flex-row justify-between gap-6">
@@ -1917,7 +2071,7 @@ export default function App() {
                       key={item.id}
                       type="button"
                       onClick={() => navigate(item.id)}
-                      className="hover:text-[#1C1917] dark:hover:text-[#FFFBEB] underline-offset-4 hover:underline transition-colors"
+                      className="hover:text-[#1C1917] dark:hover:text-[#FFFBEB] underline-offset-4 hover:underline transition-colors whitespace-nowrap"
                     >
                       {item.label}
                     </button>
@@ -1925,21 +2079,21 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => navigate('directory')}
-                    className="hover:text-[#1C1917] dark:hover:text-[#FFFBEB] underline-offset-4 hover:underline transition-colors"
+                    className="hover:text-[#1C1917] dark:hover:text-[#FFFBEB] underline-offset-4 hover:underline transition-colors whitespace-nowrap"
                   >
                     Directory
                   </button>
                   <button
                     type="button"
                     onClick={openSocialConnect}
-                    className="hover:text-[#1C1917] dark:hover:text-[#FFFBEB] underline-offset-4 hover:underline transition-colors"
+                    className="hover:text-[#1C1917] dark:hover:text-[#FFFBEB] underline-offset-4 hover:underline transition-colors whitespace-nowrap"
                   >
                     Social Connect
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate('vratham')}
-                    className="hover:text-[#1C1917] dark:hover:text-[#FFFBEB] underline-offset-4 hover:underline transition-colors"
+                    className="hover:text-[#1C1917] dark:hover:text-[#FFFBEB] underline-offset-4 hover:underline transition-colors whitespace-nowrap"
                   >
                     Kavu Journal
                   </button>
@@ -2173,10 +2327,110 @@ export default function App() {
                 </nav>
               </div>
             )}
+            <div className="mt-6 pt-4 border-t border-[#E5DDD0]/80 dark:border-[#26324E]/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#57534E] dark:text-[#ABA397]">
+              <span className="tabular-nums">
+                Active devotees now:{' '}
+                <strong className="text-[#14532D] dark:text-[#86EFAC]">
+                  {formatPlatformCount(platformStats.activeDevotees)}
+                </strong>
+                {platformStats.totalVisits !== null && (
+                  <>
+                    {' '}· Total visits:{' '}
+                    <strong className="text-[#1C1917] dark:text-[#F5EDE0]">
+                      {formatPlatformCount(platformStats.totalVisits)}
+                    </strong>
+                  </>
+                )}
+              </span>
+              <button
+                type="button"
+                onClick={openLaunchSite}
+                className="hover:text-[#1C1917] dark:hover:text-[#FFFBEB] hover:underline underline-offset-4 transition-colors"
+              >
+                Open Reach &amp; Share Kit
+              </button>
+            </div>
           </div>
         </footer>
           </>
         )}
+        <GlobalQuickSearchModal
+          open={quickSearchOpen}
+          onClose={() => setQuickSearchOpen(false)}
+          accentColor={
+            showLaunchSite
+              ? '#9B1C1C'
+              : activeTradition === 'ayyappa'
+                ? '#14532D'
+                : activeTradition === 'kerala'
+                  ? '#1E3A5F'
+                  : activeIndividualDeity
+                    ? activeIndividualDeity.theme.primary
+                    : '#9B1C1C'
+          }
+          onSelectDeity={switchTradition}
+          onSelectMuchilotTab={openMuchilotTab}
+          onPlayTrack={(trackId) => recitation.selectTrack(trackId, true)}
+          onOpenItinerary={() => setItineraryOpen(true)}
+        />
+        <PilgrimageItineraryModal
+          open={itineraryOpen}
+          onClose={() => setItineraryOpen(false)}
+          accentColor={
+            showLaunchSite
+              ? '#1E3A5F'
+              : activeTradition === 'ayyappa'
+                ? '#14532D'
+                : activeTradition === 'kerala'
+                  ? '#1E3A5F'
+                  : activeIndividualDeity
+                    ? activeIndividualDeity.theme.primary
+                    : '#9B1C1C'
+          }
+          onOpenTemple={switchTradition}
+        />
+        <OfflineIndicator />
+        <MobileBottomNav
+          isLaunchSite={showLaunchSite}
+          onGoHome={() => {
+            if (!showLaunchSite) {
+              openLaunchSite();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onGoShrines={() => {
+            if (showLaunchSite) {
+              document.getElementById('deity-launch-directory')?.scrollIntoView({ behavior: 'smooth' });
+            } else {
+              switchTradition('kerala');
+            }
+          }}
+          onOpenPlan={() => {
+            if (showLaunchSite) {
+              requestPilgrimHubTab('sanctuary');
+              window.setTimeout(() => {
+                document.getElementById('pilgrim-hub')?.scrollIntoView({ behavior: 'smooth' });
+              }, 60);
+            } else {
+              setItineraryOpen(true);
+            }
+          }}
+          onGoSafety={() => {
+            if (showLaunchSite) {
+              requestPilgrimHubTab('safety');
+              window.setTimeout(() => {
+                document.getElementById('pilgrim-hub')?.scrollIntoView({ behavior: 'smooth' });
+              }, 60);
+            } else {
+              openLaunchSite();
+              window.setTimeout(() => {
+                requestPilgrimHubTab('safety');
+                document.getElementById('pilgrim-hub')?.scrollIntoView({ behavior: 'smooth' });
+              }, 140);
+            }
+          }}
+          onOpenSearch={() => setQuickSearchOpen(true)}
+        />
         </div>
       </div>
     </MotionConfig>

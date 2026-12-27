@@ -37,7 +37,7 @@ export function ShrinesStepsView() {
   const ascentPercent = Math.round((activeStep.number / TOTAL_SACRED_STEPS) * 100);
 
   return (
-    <div className="pt-4 lg:pt-8 space-y-16 lg:space-y-20">
+    <div className="pt-4 lg:pt-6 space-y-12 sm:space-y-16 lg:space-y-20">
       {/* Header */}
       <header className="pb-8 border-b border-[#E5DDD0] dark:border-[#26324E]">
         <p className="text-xs uppercase tracking-[0.18em] text-[#9B1C1C] dark:text-[#F87171] font-semibold mb-3">

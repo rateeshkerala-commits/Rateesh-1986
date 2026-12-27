@@ -4,6 +4,16 @@ import deviImg from '../assets/images/kerala_devi_bhagavathi_1798035853776.jpg';
 import shivaImg from '../assets/images/kerala_shiva_mahadeva_1798035853562.jpg';
 import muthappanImg from '../assets/images/kerala_muthappan_madappura_1798035872234.jpg';
 import type { DeityPageConfig } from './deityPagesData';
+import {
+  ADDITIONAL_REGIONAL_DEITY_PAGES,
+  ADDITIONAL_REGIONAL_DEITY_SLUGS,
+  type AdditionalRegionalDeitySlug,
+} from './additionalRegionalDeitiesData';
+import {
+  ADDITIONAL_FOLK_DEITY_PAGES,
+  ADDITIONAL_FOLK_DEITY_SLUGS,
+  type AdditionalFolkDeitySlug,
+} from './additionalFolkDeitiesData';
 
 export type LocalDeityPageSlug =
   | 'vettakkorumakan'
@@ -15,7 +25,9 @@ export type LocalDeityPageSlug =
   | 'pottan'
   | 'gulikan'
   | 'kathivanoor-veeran'
-  | 'wayanadan-kulavan';
+  | 'wayanadan-kulavan'
+  | AdditionalRegionalDeitySlug
+  | AdditionalFolkDeitySlug;
 
 export const LOCAL_DEITY_PAGE_SLUGS: ReadonlyArray<LocalDeityPageSlug> = [
   'vettakkorumakan',
@@ -28,6 +40,8 @@ export const LOCAL_DEITY_PAGE_SLUGS: ReadonlyArray<LocalDeityPageSlug> = [
   'gulikan',
   'kathivanoor-veeran',
   'wayanadan-kulavan',
+  ...ADDITIONAL_REGIONAL_DEITY_SLUGS,
+  ...ADDITIONAL_FOLK_DEITY_SLUGS,
 ];
 
 export const LOCAL_DEITY_PAGES: Record<LocalDeityPageSlug, DeityPageConfig> = {
@@ -1466,4 +1480,6 @@ export const LOCAL_DEITY_PAGES: Record<LocalDeityPageSlug, DeityPageConfig> = {
       { slug: 'muthappan', label: 'Sree Muthappan', note: 'Daily Parassini Madappura Theyyam' },
     ],
   },
+  ...ADDITIONAL_REGIONAL_DEITY_PAGES,
+  ...ADDITIONAL_FOLK_DEITY_PAGES,
 };

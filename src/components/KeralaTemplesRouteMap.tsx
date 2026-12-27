@@ -953,13 +953,13 @@ export function KeralaTemplesRouteMap({
     title ??
     (isSingleFocusMode
       ? `${destinationEntry.shortLabel} — Location & Route Guide`
-      : 'Interactive Kerala Sacred Map & Route Guidance (All 28 Pages)');
+      : `Interactive Kerala Sacred Map & Route Guidance (All ${KERALA_TEMPLE_MAP_ENTRIES.length} Pages)`);
 
   const effectiveSubtitle =
     subtitle ??
     (isSingleFocusMode
-      ? `Plan driving, walking, or transit directions to ${destinationEntry.name} or link pilgrimage routes across all 28 Kerala temples.`
-      : 'Explore interactive pins resolved live via Google Maps and calculate turn-by-turn routes between cities, your location, or any of the 28 sacred pages.');
+      ? `Plan driving, walking, or transit directions to ${destinationEntry.name} or link pilgrimage routes across all ${KERALA_TEMPLE_MAP_ENTRIES.length} Kerala temples.`
+      : `Explore interactive pins resolved live via Google Maps and calculate turn-by-turn routes between cities, your location, or any of the ${KERALA_TEMPLE_MAP_ENTRIES.length} sacred pages.`);
 
   const resolvedCountInAll = useMemo(
     () => entries.filter((e) => Boolean(resolvedMap[e.slug])).length,
@@ -1125,7 +1125,7 @@ export function KeralaTemplesRouteMap({
                   onChange={(e) => setOriginTempleSlug(e.target.value as AnyDeityRouteSlug | '')}
                   className="w-full h-10 px-3 rounded-lg border border-[#D6CEBE] dark:border-[#344263] bg-[#FFFFFF] dark:bg-[#131B2E] text-sm text-[#1C1917] dark:text-[#F5EDE0] focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/40"
                 >
-                  <option value="">Select any of the 28 Kerala temples…</option>
+                  <option value="">Select any of the {KERALA_TEMPLE_MAP_ENTRIES.length} Kerala temples…</option>
                   {KERALA_TEMPLE_MAP_ENTRIES.filter((t) => t.slug !== destinationSlug).map((t) => (
                     <option key={t.slug} value={t.slug}>
                       {t.shortLabel} ({t.region})

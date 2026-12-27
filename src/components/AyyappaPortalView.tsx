@@ -14,6 +14,7 @@ import {
   Phone,
   Search,
   Share2,
+  ShieldCheck,
 } from 'lucide-react';
 import ayyappaDarshanImg from '../assets/images/ayyappa_darshan_sanctum_1797055076772.jpg';
 import pathinettamPadiImg from '../assets/images/pathinettam_padi_steps_1797055079003.jpg';
@@ -34,6 +35,8 @@ import type { ForumLanguage } from '../lib/firebase';
 import { SacredImage } from './SacredImage';
 import { AyyappaPracticeSuite } from './AyyappaPracticeSuite';
 import { AyyappaSocialConnectHub } from './AyyappaSocialConnectHub';
+import { TempleWeatherMuhurthamWidget } from './TempleWeatherMuhurthamWidget';
+import { EmergencyHelplinesCard } from './EmergencyHelplinesCard';
 
 type AyyappaSectionTab = 'overview' | 'practice' | 'directory' | 'sources' | 'social';
 
@@ -127,11 +130,11 @@ export function AyyappaPortalView({
   ];
 
   return (
-    <div className="space-y-16 lg:space-y-20">
-      {/* Hero Exhibition Split — Aligned with Muchilot Bhagavathi Amma */}
-      <section className="pt-4 lg:pt-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          <div className="lg:col-span-7 min-w-0 flex flex-col justify-between py-2">
+    <div className="space-y-12 sm:space-y-16 lg:space-y-20">
+      {/* Hero Exhibition Split — Aligned across portals */}
+      <section className="pt-4 lg:pt-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+          <div className="lg:col-span-7 min-w-0 flex flex-col justify-between py-1">
             <div>
               <p className="text-xs uppercase tracking-[0.18em] text-[#14532D] dark:text-[#6EE7B7] font-semibold mb-4">
                 {invocation} · Sabarimala Sree Dharma Sastha
@@ -197,8 +200,8 @@ export function AyyappaPortalView({
           </div>
         </div>
 
-        {/* 4-Column Navigation Index Strip — Aligned with Muchilot Bhagavathi Amma */}
-        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 rounded-xl overflow-hidden border border-[#E5DDD0] dark:border-[#26324E] bg-[#F4EFE6]/90 dark:bg-[#131B2E]/90 shadow-[0_6px_24px_-12px_rgba(28,25,23,0.1)] divide-y sm:divide-y-0 sm:divide-x divide-[#E5DDD0] dark:divide-[#26324E]">
+        {/* 4-Column Navigation Index Strip — Aligned 4×1 desktop / 2×2 tablet */}
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#E5DDD0] dark:bg-[#26324E] rounded-xl overflow-hidden border border-[#E5DDD0] dark:border-[#26324E] shadow-[0_6px_24px_-12px_rgba(28,25,23,0.1)]">
           {indexCards.map((card) => {
             const active = sectionTab === card.id;
             return (
@@ -207,8 +210,10 @@ export function AyyappaPortalView({
                 type="button"
                 onClick={() => setSectionTab(card.id)}
                 style={active ? { boxShadow: 'inset 0 3px 0 0 #14532D' } : undefined}
-                className={`text-left p-5 sm:p-6 transition-colors group flex flex-col justify-between gap-2 ${
-                  active ? 'bg-[#FFFFFF]/80 dark:bg-[#12192B]/80' : 'hover:bg-[#EBE3D5]/80 dark:hover:bg-[#1E2A45]/80'
+                className={`h-full text-left p-5 sm:p-6 transition-colors group flex flex-col justify-between gap-2 ${
+                  active
+                    ? 'bg-[#FFFFFF] dark:bg-[#17213A]'
+                    : 'bg-[#F4EFE6] dark:bg-[#131B2E] hover:bg-[#EBE3D5] dark:hover:bg-[#1E2A45]'
                 }`}
               >
                 <div>
@@ -228,39 +233,114 @@ export function AyyappaPortalView({
           })}
         </div>
 
-        {/* Quiet Official Portal Banner */}
-        <div className="mt-6 rounded-2xl border border-[#D6CEBE] dark:border-[#344263] bg-[#F4EFE6]/90 dark:bg-[#131B2E]/90 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
-          <div className="space-y-1">
-            <p className="text-xs text-[#14532D] dark:text-[#6EE7B7] font-semibold uppercase tracking-wider">
-              Swamiye Saranam Ayyappa · Official Travancore Devaswom Board
-            </p>
-            <h2 className="font-serif text-2xl font-semibold text-[#1C1917] dark:text-[#F5EDE0]">
-              Confirm Virtual-Q Bookings &amp; Sabarimala Timings
-            </h2>
-            <p className="text-xs sm:text-sm text-[#44403C] dark:text-[#D1C6B5]">
-              Keep pilgrimage plans safe and verified via the official Sabarimala online desk and
-              Travancore Devaswom Board helpline numbers.
-            </p>
+        {/* Quick-Access Travancore Devaswom Board Virtual-Q Booking Card */}
+        <article
+          aria-label="Travancore Devaswom Board Virtual-Q Booking"
+          className="mt-6 rounded-2xl border border-[#D6CEBE] dark:border-[#344263] bg-[#F4EFE6]/95 dark:bg-[#131B2E]/95 p-5 sm:p-6 space-y-4 shadow-[0_10px_28px_-18px_rgba(20,83,45,0.22)]"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="space-y-1.5 min-w-0">
+              <p className="inline-flex items-center gap-1.5 text-[11px] text-[#14532D] dark:text-[#6EE7B7] font-semibold uppercase tracking-[0.14em]">
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                Official Travancore Devaswom Board · Virtual-Q
+              </p>
+              <h2 className="font-serif text-2xl sm:text-[1.65rem] font-semibold text-[#1C1917] dark:text-[#F5EDE0] leading-snug">
+                Book Sabarimala Virtual-Q Darshan &amp; e-Pooja
+              </h2>
+              <p className="text-xs sm:text-sm text-[#44403C] dark:text-[#D1C6B5] leading-relaxed max-w-2xl">
+                {TDB_CENTRAL_CONTACT.note}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-start lg:self-center">
+              <a
+                href={TDB_CENTRAL_CONTACT.virtualQUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#14532D] text-[#FBF9F5] text-xs sm:text-sm font-semibold hover:bg-[#0F3F22] shadow-sm transition-colors whitespace-nowrap"
+              >
+                Book Virtual-Q Slot
+                <ExternalLink className="w-4 h-4 shrink-0" />
+              </a>
+              <button
+                type="button"
+                onClick={() => setSectionTab('directory')}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-lg bg-[#1C1917] dark:bg-[#253252] text-[#FBF9F5] text-xs sm:text-sm font-medium hover:bg-[#332E2A] dark:hover:bg-[#304067] transition-colors whitespace-nowrap"
+              >
+                Contacts
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setSectionTab('sources')}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-lg border border-[#D6CEBE] dark:border-[#344263] bg-[#FFFFFF] dark:bg-[#12192B] text-[#1C1917] dark:text-[#F5EDE0] text-xs sm:text-sm font-medium hover:border-[#14532D] dark:hover:border-[#6EE7B7]/70 transition-colors whitespace-nowrap"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-[#14532D] dark:text-[#6EE7B7]" />
+                Sources
+              </button>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-start md:self-center">
-            <button
-              type="button"
-              onClick={() => setSectionTab('directory')}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#1C1917] dark:bg-[#253252] text-[#FBF9F5] text-xs sm:text-sm font-medium hover:bg-[#332E2A] dark:hover:bg-[#304067] transition-colors whitespace-nowrap"
+
+          <div className="pt-3.5 border-t border-[#E5DDD0] dark:border-[#26324E] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#57534E] dark:text-[#ABA397]">
+            <a
+              href={TDB_CENTRAL_CONTACT.virtualQUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-medium text-[#14532D] dark:text-[#6EE7B7] hover:underline underline-offset-4"
             >
-              View Verified Contacts
-              <ArrowRight className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setSectionTab('sources')}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border border-[#D6CEBE] dark:border-[#344263] bg-[#FFFFFF] dark:bg-[#12192B] text-[#1C1917] dark:text-[#F5EDE0] text-xs sm:text-sm font-medium hover:border-[#14532D] dark:hover:border-[#6EE7B7]/70 transition-colors whitespace-nowrap"
+              <Globe className="w-3.5 h-3.5 shrink-0" />
+              sabarimalaonline.org
+            </a>
+            <a
+              href={TDB_CENTRAL_CONTACT.boardUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 hover:text-[#1C1917] dark:hover:text-[#F5EDE0] hover:underline underline-offset-4"
             >
-              <BookOpen className="w-3.5 h-3.5 text-[#14532D] dark:text-[#6EE7B7]" />
-              Sources &amp; Books
-            </button>
+              <ExternalLink className="w-3 h-3 shrink-0" />
+              TDB Board
+            </a>
+            <a
+              href={TDB_CENTRAL_CONTACT.govtPortalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 hover:text-[#1C1917] dark:hover:text-[#F5EDE0] hover:underline underline-offset-4"
+            >
+              <ExternalLink className="w-3 h-3 shrink-0" />
+              Kerala Govt Portal
+            </a>
+            <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums sm:ml-auto">
+              <span className="inline-flex items-center gap-1 text-[#44403C] dark:text-[#D1C6B5] font-medium">
+                <Phone className="w-3 h-3 text-[#14532D] dark:text-[#6EE7B7] shrink-0" />
+                Helpline:
+              </span>
+              <a
+                href={toTelHref(TDB_CENTRAL_CONTACT.phones[2])}
+                className="font-medium text-[#1C1917] dark:text-[#F5EDE0] hover:underline underline-offset-4"
+              >
+                {TDB_CENTRAL_CONTACT.phones[2]}
+              </a>
+              <span aria-hidden="true" className="text-[#C7B89E] dark:text-[#4B5B7D]">·</span>
+              <a
+                href={toTelHref(TDB_CENTRAL_CONTACT.phones[0])}
+                className="font-medium text-[#1C1917] dark:text-[#F5EDE0] hover:underline underline-offset-4"
+              >
+                {TDB_CENTRAL_CONTACT.phones[0]}
+              </a>
+            </div>
           </div>
-        </div>
+        </article>
+
+        {/* Live Sabarimala & North Malabar Weather + Tomorrow's Muhurtham Planner */}
+        <TempleWeatherMuhurthamWidget
+          defaultLocationId="sabarimala"
+          defaultDayOffset={1}
+          accentColor="#14532D"
+          compact
+        />
+
+        {/* Quick-Access Sabarimala & North Malabar Emergency Helplines & Medical Camps */}
+        <EmergencyHelplinesCard defaultRegion="sabarimala" compact />
       </section>
 
       {/* SECTION: OVERVIEW & 18 SACRED STEPS */}
@@ -272,7 +352,7 @@ export function AyyappaPortalView({
               <p className="text-xs uppercase tracking-[0.18em] text-[#14532D] dark:text-[#6EE7B7] font-semibold">
                 Sabarimala Charter · Core Teaching
               </p>
-              <blockquote className="font-serif italic text-3xl sm:text-4xl leading-snug text-[#1C1917] dark:text-[#F5EDE0] border-l-2 border-[#B45309] pl-5">
+              <blockquote className="font-serif italic text-3xl sm:text-4xl leading-snug text-[#1C1917] dark:text-[#F5EDE0] border-y border-[#D6CEBE] dark:border-[#344263] py-5">
                 “Tat Tvam Asi — That Thou Art. Every pilgrim who ascends the hill is Swamy.”
               </blockquote>
               <p className="text-sm text-[#44403C] dark:text-[#D1C6B5] leading-relaxed">

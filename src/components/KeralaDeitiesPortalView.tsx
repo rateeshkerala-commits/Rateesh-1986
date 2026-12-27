@@ -347,7 +347,7 @@ export function KeralaDeitiesPortalView({
       id: 'deities',
       index: '01 · Pages',
       title: `All Deity Pages (${totalDedicatedPages})`,
-      desc: `2 flagship, ${KANNUR_TEMPLE_PAGE_SLUGS.length} Kannur shrines, 8 pan-Kerala & 10 folk pages`,
+      desc: `2 flagship, ${KANNUR_TEMPLE_PAGE_SLUGS.length} Kannur shrines, ${DEITY_PAGE_SLUGS.length} pan-Kerala & ${LOCAL_DEITY_PAGE_SLUGS.length} regional/folk pages`,
     },
     {
       id: 'directory',
@@ -370,11 +370,11 @@ export function KeralaDeitiesPortalView({
   ];
 
   return (
-    <div className="space-y-16 lg:space-y-20">
-      {/* Hero Exhibition Split — Aligned with Muchilot Bhagavathi Amma */}
-      <section className="pt-4 lg:pt-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          <div className="lg:col-span-7 min-w-0 flex flex-col justify-between py-2">
+    <div className="space-y-12 sm:space-y-16 lg:space-y-20">
+      {/* Hero Exhibition Split — Aligned across portals */}
+      <section className="pt-4 lg:pt-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+          <div className="lg:col-span-7 min-w-0 flex flex-col justify-between py-1">
             <div>
               <p className="text-xs uppercase tracking-[0.18em] text-[#1E3A5F] dark:text-[#93C5FD] font-semibold mb-4">
                 {invocation}
@@ -439,8 +439,8 @@ export function KeralaDeitiesPortalView({
           </div>
         </div>
 
-        {/* 4-Column Navigation Index Strip — Aligned with Muchilot Bhagavathi Amma */}
-        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 rounded-xl overflow-hidden border border-[#E5DDD0] dark:border-[#26324E] bg-[#F4EFE6]/90 dark:bg-[#131B2E]/90 shadow-[0_6px_24px_-12px_rgba(28,25,23,0.1)] divide-y sm:divide-y-0 sm:divide-x divide-[#E5DDD0] dark:divide-[#26324E]">
+        {/* 4-Column Navigation Index Strip — Aligned 4×1 desktop / 2×2 tablet */}
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#E5DDD0] dark:bg-[#26324E] rounded-xl overflow-hidden border border-[#E5DDD0] dark:border-[#26324E] shadow-[0_6px_24px_-12px_rgba(28,25,23,0.1)]">
           {indexCards.map((card) => {
             const active = sectionTab === card.id;
             return (
@@ -449,8 +449,10 @@ export function KeralaDeitiesPortalView({
                 type="button"
                 onClick={() => setSectionTab(card.id)}
                 style={active ? { boxShadow: 'inset 0 3px 0 0 #1E3A5F' } : undefined}
-                className={`text-left p-5 sm:p-6 transition-colors group flex flex-col justify-between gap-2 ${
-                  active ? 'bg-[#FFFFFF]/80 dark:bg-[#12192B]/80' : 'hover:bg-[#EBE3D5]/80 dark:hover:bg-[#1E2A45]/80'
+                className={`h-full text-left p-5 sm:p-6 transition-colors group flex flex-col justify-between gap-2 ${
+                  active
+                    ? 'bg-[#FFFFFF] dark:bg-[#17213A]'
+                    : 'bg-[#F4EFE6] dark:bg-[#131B2E] hover:bg-[#EBE3D5] dark:hover:bg-[#1E2A45]'
                 }`}
               >
                 <div>
@@ -574,14 +576,14 @@ export function KeralaDeitiesPortalView({
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      <article className="rounded-2xl border border-[#E5DDD0] dark:border-[#26324E] bg-[#FFFFFF]/95 dark:bg-[#12192B]/95 overflow-hidden flex flex-col justify-between hover:border-[#9B1C1C] dark:hover:border-[#F87171]/70 transition-colors">
+                      <article className="group brass-lamp-card rounded-2xl border border-[#E5DDD0] dark:border-[#26324E] bg-[#FFFFFF]/95 dark:bg-[#12192B]/95 overflow-hidden flex flex-col justify-between">
                         <div>
                           <div className="aspect-[16/9] overflow-hidden bg-[#F4EFE6] dark:bg-[#131B2E]">
                             <img
                               src={muchilotDarshanImg}
                               alt="Sacred image of Muchilot Bhagavathi Amma illuminated by traditional Malabar lamps"
                               referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                             />
                           </div>
                           <div className="p-5 sm:p-6 space-y-2">
@@ -609,14 +611,14 @@ export function KeralaDeitiesPortalView({
                         </div>
                       </article>
 
-                      <article className="rounded-2xl border border-[#E5DDD0] dark:border-[#26324E] bg-[#FFFFFF]/95 dark:bg-[#12192B]/95 overflow-hidden flex flex-col justify-between hover:border-[#14532D] dark:hover:border-[#6EE7B7]/70 transition-colors">
+                      <article className="group brass-lamp-card rounded-2xl border border-[#E5DDD0] dark:border-[#26324E] bg-[#FFFFFF]/95 dark:bg-[#12192B]/95 overflow-hidden flex flex-col justify-between">
                         <div>
                           <div className="aspect-[16/9] overflow-hidden bg-[#F4EFE6] dark:bg-[#131B2E]">
                             <img
                               src={ayyappaDarshanImg}
                               alt="Sacred sanctum image of Lord Ayyappa (Dharma Sastha) illuminated by brass lamps"
                               referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                             />
                           </div>
                           <div className="p-5 sm:p-6 space-y-2">
@@ -671,7 +673,7 @@ export function KeralaDeitiesPortalView({
                         return (
                           <article
                             key={slug}
-                            className="rounded-2xl border border-[#E5DDD0] dark:border-[#26324E] bg-[#FFFFFF]/95 dark:bg-[#12192B]/95 overflow-hidden flex flex-col justify-between hover:border-[#1C1917] dark:hover:border-[#FCD34D]/60 transition-colors"
+                            className="group brass-lamp-card rounded-2xl border border-[#E5DDD0] dark:border-[#26324E] bg-[#FFFFFF]/95 dark:bg-[#12192B]/95 overflow-hidden flex flex-col justify-between"
                           >
                             <div>
                               <div className="aspect-[16/10] overflow-hidden bg-[#F4EFE6] dark:bg-[#131B2E]">
@@ -679,7 +681,7 @@ export function KeralaDeitiesPortalView({
                                   src={page.heroImage}
                                   alt={page.heroImageAlt}
                                   referrerPolicy="no-referrer"
-                                  className="w-full h-full object-cover"
+                                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                                 />
                               </div>
                               <div className="p-4 space-y-1.5">
@@ -735,7 +737,7 @@ export function KeralaDeitiesPortalView({
                         return (
                           <article
                             key={slug}
-                            className="rounded-2xl border border-[#E5DDD0] dark:border-[#26324E] bg-[#FFFFFF]/95 dark:bg-[#12192B]/95 overflow-hidden flex flex-col justify-between hover:border-[#1C1917] dark:hover:border-[#FCD34D]/60 transition-colors"
+                            className="group brass-lamp-card rounded-2xl border border-[#E5DDD0] dark:border-[#26324E] bg-[#FFFFFF]/95 dark:bg-[#12192B]/95 overflow-hidden flex flex-col justify-between"
                           >
                             <div>
                               <div className="aspect-[16/10] overflow-hidden bg-[#F4EFE6] dark:bg-[#131B2E]">
@@ -743,7 +745,7 @@ export function KeralaDeitiesPortalView({
                                   src={page.heroImage}
                                   alt={page.heroImageAlt}
                                   referrerPolicy="no-referrer"
-                                  className="w-full h-full object-cover"
+                                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                                 />
                               </div>
                               <div className="p-4 space-y-1.5">
@@ -799,7 +801,7 @@ export function KeralaDeitiesPortalView({
                         return (
                           <article
                             key={slug}
-                            className="rounded-2xl border border-[#E5DDD0] dark:border-[#26324E] bg-[#FFFFFF]/95 dark:bg-[#12192B]/95 overflow-hidden flex flex-col justify-between hover:border-[#1C1917] dark:hover:border-[#FCD34D]/60 transition-colors"
+                            className="group brass-lamp-card rounded-2xl border border-[#E5DDD0] dark:border-[#26324E] bg-[#FFFFFF]/95 dark:bg-[#12192B]/95 overflow-hidden flex flex-col justify-between"
                           >
                             <div>
                               <div className="aspect-[16/10] overflow-hidden bg-[#F4EFE6] dark:bg-[#131B2E]">
@@ -807,7 +809,7 @@ export function KeralaDeitiesPortalView({
                                   src={page.heroImage}
                                   alt={page.heroImageAlt}
                                   referrerPolicy="no-referrer"
-                                  className="w-full h-full object-cover"
+                                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                                 />
                               </div>
                               <div className="p-4 space-y-1.5">

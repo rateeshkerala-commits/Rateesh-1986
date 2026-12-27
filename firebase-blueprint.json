@@ -656,6 +656,128 @@
         }
       },
       "required": ["roomId", "authorName", "offeringType", "prayerLine", "createdAt"]
+    },
+    "GrowthRecord": {
+      "title": "GrowthRecord",
+      "description": "Admin-only ledger entry tracking revenue (INR) and devotees added through this website and its marketing channels.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "entryType": {
+          "type": "string",
+          "enum": ["revenue", "devotees"]
+        },
+        "recordDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "whatsapp",
+            "facebook",
+            "instagram",
+            "youtube",
+            "telegram",
+            "x",
+            "threads",
+            "bluesky",
+            "linkedin",
+            "reddit",
+            "pinterest",
+            "qr_poster",
+            "google_search",
+            "temple_committee",
+            "direct",
+            "other"
+          ]
+        },
+        "templeSlug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "amountInr": {
+          "type": "number"
+        },
+        "devoteesAdded": {
+          "type": "number"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorId",
+        "entryType",
+        "recordDate",
+        "channel",
+        "templeSlug",
+        "category",
+        "amountInr",
+        "devoteesAdded",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReferralStat": {
+      "title": "ReferralStat",
+      "description": "Aggregate visit counter grouped by online referral channel (no PII).",
+      "type": "object",
+      "properties": {
+        "channel": {
+          "type": "string",
+          "enum": [
+            "whatsapp",
+            "facebook",
+            "instagram",
+            "youtube",
+            "telegram",
+            "x",
+            "threads",
+            "bluesky",
+            "linkedin",
+            "reddit",
+            "pinterest",
+            "qr_poster",
+            "google_search",
+            "temple_committee",
+            "direct",
+            "other"
+          ]
+        },
+        "visits": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["channel", "visits", "updatedAt"]
     }
   },
   "firestore": {
@@ -714,6 +836,14 @@
     "/systemSanctuary/{roomId}/offerings/{offeringId}": {
       "schema": { "$ref": "#/entities/SystemOffering" },
       "description": "Live devotional offerings shared inside the system-led Ayyappa sanctuary."
+    },
+    "/growthRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/GrowthRecord" },
+      "description": "Admin-only ledger of revenue (INR) and devotees acquired through this site and marketing channels."
+    },
+    "/referralStats/{channelId}": {
+      "schema": { "$ref": "#/entities/ReferralStat" },
+      "description": "Aggregate visit counts per online referral channel (list restricted to admins)."
     }
   }
 }

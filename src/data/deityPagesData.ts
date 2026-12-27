@@ -11,6 +11,11 @@ import type { CampaignLanguage } from './socialConnectData';
 import type { DevaswomBoardKey } from './keralaDeitiesData';
 import type { LocalDeityPageSlug } from './localKeralaDeitiesData';
 import type { KannurTemplePageSlug } from './kannurTemplesData';
+import {
+  ADDITIONAL_MAJOR_DEITY_PAGES,
+  ADDITIONAL_MAJOR_DEITY_SLUGS,
+  type AdditionalMajorDeitySlug,
+} from './additionalMajorDeitiesData';
 
 export type DeityPageSlug =
   | 'vishnu'
@@ -20,7 +25,8 @@ export type DeityPageSlug =
   | 'ganapathy'
   | 'rama'
   | 'nagaraja'
-  | 'muthappan';
+  | 'muthappan'
+  | AdditionalMajorDeitySlug;
 
 export const DEITY_PAGE_SLUGS: ReadonlyArray<DeityPageSlug> = [
   'vishnu',
@@ -31,6 +37,7 @@ export const DEITY_PAGE_SLUGS: ReadonlyArray<DeityPageSlug> = [
   'rama',
   'nagaraja',
   'muthappan',
+  ...ADDITIONAL_MAJOR_DEITY_SLUGS,
 ];
 
 export interface DeityGuideItem {
@@ -1796,4 +1803,5 @@ export const DEITY_PAGES: Record<DeityPageSlug, DeityPageConfig> = {
       { slug: 'shiva', label: 'Lord Shiva (Mahadeva)', note: 'Rajarajeshwara & Kottiyoor in Kannur' },
     ],
   },
+  ...ADDITIONAL_MAJOR_DEITY_PAGES,
 };
